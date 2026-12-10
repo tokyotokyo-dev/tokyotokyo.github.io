@@ -72,21 +72,25 @@ export async function checkLinks(page, locale) {
 export async function checkMiniAppOrder(page) {
   const locale = await page.locator('html').getAttribute('lang')
   assert.ok(['ru', 'en'].includes(locale), 'Supported gallery language')
-   const firstIds = ['engine', 'terrarium', 'store', 'lock', 'drive']
-  const lastIds = ['sand', 'core']
+   const firstIds = ['engine', 'terrarium', 'store', 'lock', 'pixels']
+  const lastIds = ['turntable', 'maze']
   assert.deepEqual(galleryProjects.slice(0, 5).map(project => project.id), firstIds, 'Agreed first five Mini-apps')
-  assert.deepEqual(galleryProjects.slice(-2).map(project => project.id), lastIds, 'Sand and Core remain at the bottom')
+  assert.deepEqual(galleryProjects.slice(-2).map(project => project.id), lastIds, 'Turntable and Fog Maze remain at the bottom')
   const links = await page.locator('.variant-project').evaluateAll(elements => elements.map(element => element.getAttribute('href')))
   assert.deepEqual(links, galleryProjects.map(project => variantUrl(project)), 'Rendered Mini-apps follow the registered order')
+  for (const [removedId, folder] of [['core', '11-core'], ['sand', '12-sand'], ['drive', '18-drive']]) {
+    assert.equal(galleryProjects.some(project => project.id === removedId), false, `${removedId}: removed from the gallery`)
+    assert.equal(links.some(href => href.includes(`/mini-apps/${folder}/`)), false, `${removedId}: no gallery link`)
+  }
   const store = page.locator('.variant-project[href^="/mini-apps/store/"]')
   assert.equal(await store.count(), 1, 'One unified store card')
   assert.ok(links.findIndex(href => href.startsWith('/mini-apps/store/')) > 0, 'The store is not the first Mini-app')
   const titles = await page.locator('.variant-card h2').allTextContents()
-   assert.deepEqual(titles.slice(0, 5), locale === 'ru'
-     ? ['Engine Lab', 'Террариум', 'Магазин', 'Отмычка', 'Ночное вождение']
-     : ['Engine Lab', 'Terrarium', 'Store', 'Lockpick', 'Night Drive'])
+  assert.deepEqual(titles.slice(0, 5), locale === 'ru'
+      ? ['Engine Lab', 'Террариум', 'Магазин', 'Отмычка', 'Пиксельные стикеры']
+      : ['Engine Lab', 'Terrarium', 'Store', 'Lockpick', 'Pixel Stickers'])
   assert.deepEqual(titles.slice(-2), locale === 'ru'
-    ? ['Падающий песок', 'Взломщик ядра'] : ['Falling Sand', 'Core Breaker'])
+    ? ['Виниловый пульт', 'Туман'] : ['Turntable', 'Fog Maze'])
   const sceneClaims = await page.locator('.variant-card p').evaluateAll(elements => elements.filter(element => /Blender|Three\.js|WebGL/.test(element.textContent)).map(element => element.id).sort())
   assert.deepEqual(sceneClaims, ['project-aquarium-description', 'project-terrarium-description'], 'Blender and Three.js claims belong to the two verified 3D projects')
   for (const id of ['aquarium', 'terrarium']) {

@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -221,6 +222,12 @@ try {
   const galleryErrors = []
   gallery.on('pageerror', error => galleryErrors.push(error.message))
   await gallery.goto(origin, { waitUntil: 'networkidle' })
+  for (const [folder, id] of [['11-core', 'core'], ['12-sand', 'sand'], ['18-drive', 'drive']]) {
+    assert.equal(existsSync(resolve(root, `dist/gallery/mini-apps/${folder}/index.html`)), false, `${folder}: removed from the published build`)
+    for (const locale of ['en', 'ru']) for (const appearance of ['dark', 'light']) {
+      assert.equal(existsSync(resolve(root, `dist/gallery/previews/${locale}/${appearance}/${id}.webp`)), false, `${folder}: removed gallery preview`)
+    }
+  }
   assert.equal(await gallery.locator('.variant-card').count(), galleryProjects.length)
   assert.equal(await gallery.locator('.gallery-heading svg').count(), 0)
   assert.equal(await gallery.locator('h1').innerText(), 'Мини-приложения')
