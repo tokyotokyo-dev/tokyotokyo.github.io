@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "baseUrl": ".",
+    "paths": {
+      "react": ["base/node_modules/@types/react"],
+      "react/*": ["base/node_modules/@types/react/*"],
+      "react-dom/*": ["base/node_modules/@types/react-dom/*"],
+      "lucide-react": ["base/node_modules/lucide-react"],
+      "three": ["base/node_modules/@types/three"],
+      "three/*": ["base/node_modules/@types/three/*"],
+      "vite/client": ["base/node_modules/vite/client.d.ts"]
+    }
+  },
+  "include": ["gallery", "mini-apps"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "glitch-studio-mini-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/portfolio.mjs dev --app glitch",
+    "build": "node ../../scripts/portfolio.mjs build --app glitch",
+    "preview": "node ../../scripts/portfolio.mjs preview --app glitch",
+    "check": "node .qa/check.mjs"
+  }
+}

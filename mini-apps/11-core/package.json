@@ -1,0 +1,13 @@
+{
+  "name": "portfolio-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/portfolio.mjs dev --app core",
+    "build": "node ../../scripts/portfolio.mjs build --app core",
+    "preview": "node ../../scripts/portfolio.mjs preview --app core",
+    "check": "node .qa/check.mjs",
+    "check:build": "node .qa/build.mjs"
+  }
+}

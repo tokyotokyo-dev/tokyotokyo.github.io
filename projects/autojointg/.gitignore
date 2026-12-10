@@ -1,0 +1,8 @@
+*.session
+.session
+.env
+__pycache__/
+*.py[cod]
+accounts/*.json
+!accounts/example.json
+accounts/*.session*

@@ -1,0 +1,88 @@
+{
+  "provider": "Official Roblox experience icons",
+  "endpoint": "https://thumbnails.roblox.com/v1/games/icons?universeIds=66654135,6035872082,3183403065&returnPolicy=PlaceHolder&size=512x512&format=Png&isCircular=false",
+  "assets": [
+    {
+      "id": "murder-mystery-2",
+      "name": "Murder Mystery 2",
+      "universeId": 66654135,
+      "placeId": 142823291,
+      "creator": "Nikilis",
+      "file": "public/roblox/murder-mystery-2.webp",
+      "source": "https://tr.rbxcdn.com/180DAY-3ac5af325970a745b0156a5358174169/512/512/Image/Png/noFilter",
+      "gameUrl": "https://www.roblox.com/games/142823291/",
+      "retrievedAt": "2026-12-09T14:43:18.603Z",
+      "sha256": "f599677788b62d3b0bf8f135a1896f1de101a99120f268c54bcfbe1def0ef8dc",
+      "dimensions": {
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "id": "rivals",
+      "name": "Rivals",
+      "universeId": 6035872082,
+      "placeId": 17625359962,
+      "creator": "Nosniy Games",
+      "file": "public/roblox/rivals.webp",
+      "source": "https://tr.rbxcdn.com/180DAY-e97e0e9e86a8d07642f7e416d273bc65/512/512/Image/Png/noFilter",
+      "gameUrl": "https://www.roblox.com/games/17625359962/",
+      "retrievedAt": "2026-12-09T14:43:18.620Z",
+      "sha256": "9ee8482f9863468689e1efd841d35677a38dfe8e8775ec5c1e49e5ce94a327c7",
+      "dimensions": {
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "id": "anime-adventures",
+      "name": "Anime Adventures",
+      "universeId": 3183403065,
+      "placeId": 8304191830,
+      "creator": "Gomu",
+      "file": "public/roblox/anime-adventures.webp",
+      "source": "https://tr.rbxcdn.com/180DAY-7a2da7e256e1d9c5eb1991d31271d054/512/512/Image/Png/noFilter",
+      "gameUrl": "https://www.roblox.com/games/8304191830/",
+      "retrievedAt": "2026-12-09T14:43:18.664Z",
+      "sha256": "d6969fbfd766714c9ccb22081177888050b36d23fc5956f77ab723f00c859478",
+      "dimensions": {
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "id": "ro-ghoul",
+      "name": "Ro-Ghoul",
+      "universeId": 380704901,
+      "placeId": 914010731,
+      "creator": "SushiWalrus",
+      "file": "public/roblox/ro-ghoul.webp",
+      "endpoint": "https://thumbnails.roblox.com/v1/games/icons?universeIds=380704901,4778845442&returnPolicy=PlaceHolder&size=512x512&format=Png&isCircular=false",
+      "source": "https://tr.rbxcdn.com/180DAY-fc009a10f1a445e787075ea7cf13ce3c/512/512/Image/Png/noFilter",
+      "gameUrl": "https://www.roblox.com/games/914010731/",
+      "retrievedAt": "2026-12-09T14:56:53.099Z",
+      "sha256": "84a6cba642a10b13d4e776ec691b2f756d08df011b1596b9c6dedae902743282",
+      "dimensions": {
+        "width": 512,
+        "height": 512
+      }
+    },
+    {
+      "id": "toilet-tower-defense",
+      "name": "Toilet Tower Defense",
+      "universeId": 4778845442,
+      "placeId": 13775256536,
+      "creator": "Telanthric Development",
+      "file": "public/roblox/toilet-tower-defense.webp",
+      "endpoint": "https://thumbnails.roblox.com/v1/games/icons?universeIds=380704901,4778845442&returnPolicy=PlaceHolder&size=512x512&format=Png&isCircular=false",
+      "source": "https://tr.rbxcdn.com/180DAY-3be176c652831ed56fdb06338c377cde/512/512/Image/Png/noFilter",
+      "gameUrl": "https://www.roblox.com/games/13775256536/",
+      "retrievedAt": "2026-12-09T14:56:53.249Z",
+      "sha256": "67079127587601622a14c2e74b2ba43980bb6459a4dafc124daca6321f937463",
+      "dimensions": {
+        "width": 512,
+        "height": 512
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"name":"placeholder-forest","private":true,"type":"module","scripts":{"dev":"node ../../scripts/portfolio.mjs dev --app forest","build":"node ../../scripts/portfolio.mjs build --app forest","preview":"node ../../scripts/portfolio.mjs preview --app forest"}}

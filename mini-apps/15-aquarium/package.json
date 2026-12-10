@@ -1,0 +1,1 @@
+{"name":"aquarium","private":true,"type":"module","scripts":{"dev":"node ../../scripts/portfolio.mjs dev --app aquarium","build":"node ../../scripts/portfolio.mjs build --app aquarium","preview":"node ../../scripts/portfolio.mjs preview --app aquarium"}}

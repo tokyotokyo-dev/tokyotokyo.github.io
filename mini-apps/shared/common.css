@@ -1,0 +1,185 @@
+/* Shared customer UI: every visual surface follows the selected app's tokens. */
+:root[data-style] {
+  --action-ink: #101113;
+  --control-radius: 12px;
+  --card-radius: 14px;
+  --dock-radius: 28px;
+  --brand-font: 'Manrope Variable', sans-serif;
+  --brand-weight: 600;
+  font-family: 'Manrope Variable', sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+  color-scheme: dark;
+  overscroll-behavior: none;
+  scrollbar-color: var(--line) var(--ground);
+}
+:root[data-style] body { background: var(--ground); color: var(--ink); }
+:root[data-style] .store-backdrop { display: none; }
+:root[data-style] .brand-name {
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  background: none;
+  font-family: var(--brand-font);
+  font-weight: var(--brand-weight);
+  text-transform: none;
+  letter-spacing: -.025em;
+  font-size: 28px;
+}
+:root[data-style] .brand { max-width: min(56vw, 420px); }
+:root[data-style] .glass {
+  background: var(--glass-fill);
+  border-color: var(--glass-edge);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-style] .glass-navigation {
+  background: var(--glass-nav-fill);
+  border-color: var(--glass-nav-edge);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+:root[data-style] .categories button.active,
+:root[data-style] .dock-lens { background: var(--glass-lens-fill); box-shadow: var(--glass-lens-shadow); }
+:root[data-style] .delivery-shortcut,
+:root[data-style] .categories button,
+:root[data-style] .sort-trigger,
+:root[data-style] .bottom-dock > button { color: var(--muted); }
+:root[data-style] .categories button.active,
+:root[data-style] .bottom-dock > button.active { color: var(--ink); }
+:root[data-style] .delivery-shortcut,
+:root[data-style] .search-field,
+:root[data-style] .filter-button,
+:root[data-style] .sort-trigger { border-radius: var(--control-radius); }
+:root[data-style] .search-field:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root[data-style] .search-field input::placeholder { color: var(--muted); }
+:root[data-style] .filter-button { background: var(--surface); }
+:root[data-style] .text-link { color: var(--accent); }
+:root[data-style] .catalog-favorites { min-height: 44px; }
+:root[data-style] .categories button { min-height: 44px; }
+:root[data-style] .product-photo,
+:root[data-style] .detail-photo,
+:root[data-style] .cart-photo,
+:root[data-style] .catalog-skeleton > div { border-radius: var(--card-radius); background: var(--surface); }
+:root[data-style] .product-placeholder,
+:root[data-style] .product-card:nth-child(n) .product-placeholder,
+:root[data-style] .cart-flight .product-placeholder { background: var(--surface); color: var(--muted); }
+:root[data-style] .product-placeholder > svg { color: var(--accent); opacity: .65; }
+:root[data-style] .catalog-skeleton > div { background: var(--surface); }
+:root[data-style] .catalog-skeleton > span { background: var(--raised); }
+:root[data-style] .favorite-button { background: var(--ground); color: var(--ink); border-color: var(--line); width: 36px; height: 36px; }
+:root[data-style] .favorite-button.is-favorite { background: var(--ink); color: var(--ground); }
+:root[data-style] .product-tag { color: var(--action-ink); background: var(--accent); font-size: 11px; }
+:root[data-style] .tag-sale { background: var(--raised); color: var(--ink); }
+:root[data-style] .add-button { color: var(--ink); border-color: var(--line); flex: 0 0 36px; width: 36px; height: 36px; }
+:root[data-style] .photo-sizes { background: var(--raised); border-color: var(--line); color: var(--ink); }
+:root[data-style] .primary-button { background: var(--accent); color: var(--action-ink); border-radius: var(--control-radius); }
+:root[data-style] .detail-description,
+:root[data-style] .empty-icon,
+:root[data-style] .toast button { color: var(--muted); }
+:root[data-style] .bottom-dock { background: var(--glass-nav-fill); border-radius: var(--dock-radius); }
+:root[data-style] .bottom-dock > button { min-width: 0; font-size: 11px; }
+:root[data-style] .bottom-dock .dock-label-chat { width: 100%; max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: 11px; line-height: 1.1; }
+:root[data-style] .dock-lens { transition-duration: .24s; }
+:root[data-style] .toast { background: var(--raised); color: var(--ink); border-color: var(--line); }
+:root[data-style] .sheet { background: var(--surface); color: var(--ink); border-color: var(--line); }
+:root[data-style] .sheet-top { background: var(--surface); }
+:root[data-style] .sort-menu { background: var(--raised); border-color: var(--line); }
+:root[data-style] .sort-menu > button[aria-checked="true"] { background: var(--surface); box-shadow: none; }
+:root[data-style] .size-options > button { border-color: var(--line); }
+:root[data-style] .size-options > button:disabled { color: var(--faint); border-color: var(--line); }
+:root[data-style] .size-options > button.selected { color: var(--ground); background: var(--ink); border-color: var(--ink); }
+:root[data-style] .size-guide,
+:root[data-style] .checkout-card,
+:root[data-style] .account-panel,
+:root[data-style] .account-benefits,
+:root[data-style] .admin-card { background: var(--surface); border-color: var(--line); box-shadow: none; }
+:root[data-style] .admin-panel { background: transparent; --panel-surface: var(--ground); --admin-line: var(--line); --account-muted: var(--muted); }
+:root[data-style] .admin-button-primary { background: var(--accent); color: var(--action-ink) !important; }
+:root[data-style] .admin-sections > button[aria-pressed="true"] { background: var(--accent); color: var(--action-ink); }
+:root[data-style] .admin-sections { background: var(--surface); }
+:root[data-style] .checkout-card { background: var(--raised); }
+:root[data-style] .account-page .account-primary-button { background: var(--ink); color: var(--ground); }
+:root[data-style] .account-page .account-primary-button:disabled { background: var(--raised); color: var(--muted); }
+:root[data-style] .account-page .account-secondary-link,
+:root[data-style] .account-page .account-admin-link,
+:root[data-style] .account-action-row > svg:first-child,
+:root[data-style] .account-profile-features summary > svg:first-child,
+:root[data-style] .account-orders-empty > svg,
+:root[data-style] .account-purchase-total dd > span { color: var(--muted); }
+:root[data-style] .account-service-note { background: var(--raised); color: var(--ink); border-color: var(--line); }
+:root[data-style] .account-level-track { background: var(--raised); }
+:root[data-style] .checkout-methods > label.selected,
+:root[data-style] .delivery-methods > label.selected { background: var(--raised); border-color: var(--accent); }
+:root[data-style] .size-guide-table,
+:root[data-style] .size-guide-table th { background: var(--surface); color: var(--ink); }
+:root[data-style] .custom-checkbox,
+:root[data-style] .radio-mark { border-color: var(--line); }
+:root[data-style] .checkbox-row input:checked + .custom-checkbox { background: var(--ink); color: var(--ground); }
+:root[data-style] .product-gallery-arrow { background: var(--surface); color: var(--ink); }
+:root[data-style] .cart-summary,
+:root[data-style] .account-panel { border-radius: var(--card-radius); }
+:root[data-style] .store-support-contact,
+:root[data-style] .checkout-field input,
+:root[data-style] .checkout-field textarea { background: var(--raised); }
+:root[data-style] button,
+:root[data-style] a { -webkit-touch-callout: none; }
+:root[data-style] ::-webkit-scrollbar-thumb { background: var(--line); }
+:root[data-style] .purchase-terms,
+:root[data-style] .product-count { font-size: 12px; }
+:root[data-style] .empty-state .primary-button { margin-top: 20px; }
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-style] .primary-button:hover { background: var(--accent); filter: brightness(1.1); }
+  :root[data-style] .text-link:hover,
+  :root[data-style] .account-page .account-secondary-link:hover,
+  :root[data-style] .account-disclosure summary:hover,
+  :root[data-style] .account-page .account-action-row:hover { color: var(--ink); }
+  :root[data-style] .icon-button:hover,
+  :root[data-style] .delivery-shortcut:hover,
+  :root[data-style] .filter-button:hover,
+  :root[data-style] .sort-trigger:hover,
+  :root[data-style] .sort-menu > button:hover:not([aria-checked="true"]) { background: var(--raised); }
+  :root[data-style] .account-page .account-primary-button:not(:disabled):hover { background: var(--accent); color: var(--action-ink); }
+  :root[data-style] .favorite-button:hover { background: var(--raised); }
+  :root[data-style] .favorite-button.is-favorite:hover { background: var(--ink); color: var(--ground); }
+  :root[data-style] .add-button:hover { background: var(--ink); color: var(--ground); }
+}
+@media (max-width: 700px) {
+  :root[data-style] .brand-name { font-size: clamp(18px, 5.5vw, 24px); }
+  :root[data-style] .delivery-shortcut { font-size: 11px; }
+  :root[data-style] .delivery-shortcut > svg:last-child { display: none; }
+  :root[data-style] .search-field,
+  :root[data-style] .filter-button { min-height: 44px; }
+  :root[data-style] .categories { margin-inline: auto; }
+  :root[data-style] .categories button { min-height: 44px; }
+  :root[data-style] .product-name { font-size: 13px; }
+  :root[data-style] .purchase-terms { gap: 7px 14px; }
+  :root[data-style] .product-count { font-size: 11px; }
+  :root[data-style] .header-actions .icon-button { width: 44px; height: 44px; }
+}
+@media (pointer: coarse) {
+  :root[data-style] .search-field input,
+  :root[data-style] input,
+  :root[data-style] textarea,
+  :root[data-style] select { font-size: 16px; }
+  :root[data-style] .favorite-button,
+  :root[data-style] .add-button { min-width: 44px; min-height: 44px; }
+}
+@media (max-width: 359px) {
+  :root[data-style="graphite"] .product-photo .product-placeholder,
+  :root[data-style="bordeaux"] .product-photo .product-placeholder,
+  :root[data-style="retro"] .product-photo .product-placeholder { padding-top: 30px; gap: 6px; }
+  :root[data-style="graphite"] .product-photo .product-placeholder > svg,
+  :root[data-style="bordeaux"] .product-photo .product-placeholder > svg,
+  :root[data-style="retro"] .product-photo .product-placeholder > svg { width: 28px; height: 28px; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-style] .glass-navigation,
+  :root[data-style] .glass,
+  :root[data-style] .bottom-dock { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style] *, :root[data-style] *::before, :root[data-style] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

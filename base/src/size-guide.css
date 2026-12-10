@@ -1,0 +1,42 @@
+.product-detail .detail-content { min-width: 0; }
+.product-size-guide { min-width: 0; max-width: 100%; font-size: 12px; }
+.product-size-guide[hidden] { display: none; }
+.size-guide-trigger { min-height: 44px; touch-action: manipulation; }
+.size-guide-scroll { max-width: 100%; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; padding: 3px 2px 8px; }
+.size-guide-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.size-guide-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.size-guide-table caption { text-align: left; }
+.size-guide-table .size-guide-caption { color: var(--ink); font-weight: 600; padding-bottom: 12px; }
+.size-guide-table th, .size-guide-table td { min-width: 100px; width: 120px; padding: 12px; text-align: right; vertical-align: top; overflow-wrap: anywhere; white-space: normal; }
+.size-guide-table thead th { color: var(--muted); font-weight: 500; }
+.size-guide-table th:first-child { width: 76px; min-width: 76px; text-align: left; position: sticky; left: -2px; background: var(--surface); z-index: 1; }
+.size-guide-table tbody th { color: var(--ink); font-weight: 600; }
+.size-guide-table tbody tr { border-top: 1px solid var(--line); }
+.size-guide-table td { color: var(--ink); }
+.size-guide-missing { color: var(--muted); }
+.product-size-guide .size-guide-note { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.size-guide-editor { min-width: 0; }
+.size-guide-editor > .admin-field-hint { margin-bottom: 16px; }
+.size-guide-columns { display: grid; gap: 12px; }
+.size-guide-column { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 10px; align-items: end; }
+.size-guide-column .admin-field { margin-bottom: 0; }
+.size-guide-column > button { margin-bottom: 1px; }
+.size-guide-editor .admin-text-button { min-height: 44px; margin-top: 8px; }
+.size-guide-editor .admin-button { max-width: 100%; white-space: normal; }
+.size-guide-editor-scroll { margin-top: 12px; }
+.size-guide-input-table { width: max-content; min-width: 100%; }
+.size-guide-input-table th, .size-guide-input-table td { width: 160px; min-width: 160px; padding: 10px 8px; }
+.size-guide-input-table th:first-child { width: 76px; min-width: 76px; background: var(--admin-ground); }
+.admin-panel .size-guide-editor input, .admin-panel .size-guide-editor textarea { font-size: 16px; }
+.size-guide-input-table input { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--admin-line); border-radius: 10px; background: rgba(243, 242, 237, .025); color: var(--admin-ink); padding: 10px 12px; text-align: right; font-variant-numeric: tabular-nums; }
+.size-guide-input-table input:focus-visible { outline-offset: 2px; border-color: var(--admin-accent); }
+.size-guide-input-table input:disabled { opacity: .65; cursor: not-allowed; }
+.size-guide-editor .size-guide-note-field { margin-top: 20px; }
+.size-guide-editor .size-guide-no-sizes { margin-top: 12px; }
+.size-guide-editor .size-guide-error { margin-top: 12px; }
+@media (hover: hover) and (pointer: fine) {
+  .size-guide-input-table input:hover:not(:disabled) { border-color: var(--admin-muted); }
+}
+@media (prefers-contrast: more) {
+  .size-guide-table tbody tr { border-color: var(--muted); }
+}

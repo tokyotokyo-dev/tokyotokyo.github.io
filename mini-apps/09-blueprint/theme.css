@@ -1,0 +1,410 @@
+/* Blueprint: compact product records, functional borders, restrained steel glass. */
+:root[data-style="blueprint"] {
+  --ground: #0b0d10;
+  --surface: #12161b;
+  --raised: #1d242c;
+  --ink: #e8edf3;
+  --muted: #b0bac6;
+  --faint: #909daa;
+  --line: rgba(152, 173, 196, .22);
+  --glass-fill: rgba(29, 36, 44, .72);
+  --glass-edge: rgba(152, 173, 196, .3);
+  --glass-nav-fill: rgba(22, 28, 35, .91);
+  --glass-nav-edge: rgba(151, 175, 202, .36);
+  --glass-lens-fill: rgba(111, 145, 186, .2);
+  --glass-lens-shadow: inset 0 0 0 1px rgba(146, 175, 210, .42), inset 0 1px 0 rgba(222, 233, 247, .07);
+  --accent: #8eadd4;
+  --purple: #afc2d8;
+  --danger: #e5a6a0;
+  --action-ink: #101923;
+  --control-radius: 4px;
+  --card-radius: 6px;
+  --dock-radius: 6px;
+  --brand-font: 'Manrope Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --brand-weight: 650;
+  --gap: 12px;
+  --radius: 6px;
+  color: var(--ink);
+  background: var(--ground);
+  font-family: 'Manrope Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+
+:root[data-style="blueprint"] body { background: var(--ground); }
+:root[data-style="blueprint"] .store-backdrop { display: none; }
+:root[data-style="blueprint"] ::selection { color: var(--action-ink); background: var(--accent); }
+:root[data-style="blueprint"] ::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 2px; }
+:root[data-style="blueprint"] :focus-visible { outline-color: var(--accent); }
+:root[data-style="blueprint"] .app-shell {
+  --shell-gutter: 32px;
+  margin-left: max(var(--shell-gutter), env(safe-area-inset-left, 0px), var(--app-safe-left, 0px), calc((100% - 1248px) / 2));
+  margin-right: max(var(--shell-gutter), env(safe-area-inset-right, 0px), var(--app-safe-right, 0px), calc((100% - 1248px) / 2));
+  padding-bottom: calc(124px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+}
+:root[data-style="blueprint"] .app-header {
+  height: 72px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+:root[data-style="blueprint"] .brand { max-width: min(60vw, 360px); }
+:root[data-style="blueprint"] .brand-name {
+  font-family: var(--brand-font);
+  font-size: 23px;
+  font-weight: var(--brand-weight);
+  line-height: 1.3;
+  letter-spacing: -.025em;
+  text-transform: none;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  background: none;
+}
+:root[data-style="blueprint"] .brand-snake-icon { display: none; }
+:root[data-style="blueprint"] .glass {
+  border-color: var(--glass-edge);
+  background: var(--glass-fill);
+  box-shadow: inset 0 1px 0 rgba(230, 238, 250, .035);
+  -webkit-backdrop-filter: blur(18px) saturate(1.05);
+  backdrop-filter: blur(18px) saturate(1.05);
+}
+:root[data-style="blueprint"] .glass-navigation {
+  background: var(--glass-nav-fill);
+  border-color: var(--glass-nav-edge);
+  box-shadow: inset 0 1px 0 rgba(230, 238, 250, .06);
+  -webkit-backdrop-filter: blur(22px) saturate(1.05);
+  backdrop-filter: blur(22px) saturate(1.05);
+}
+:root[data-style="blueprint"] :is(.delivery-shortcut, .icon-button) {
+  min-height: 44px;
+  border-radius: var(--control-radius);
+  color: var(--muted);
+}
+:root[data-style="blueprint"] .header-actions .icon-button { width: 44px; height: 44px; }
+:root[data-style="blueprint"] .delivery-shortcut { padding-inline: 12px; font-size: 12px; }
+:root[data-style="blueprint"] .catalog-top { margin: 0 0 20px; min-height: 40px; }
+:root[data-style="blueprint"] .section-title { gap: 12px; }
+:root[data-style="blueprint"] :is(.section-title h1, .section-title h2, .account-page-header h1) {
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+:root[data-style="blueprint"] :is(.product-count, .catalog-favorites) { font-size: 12px; }
+:root[data-style="blueprint"] .catalog-favorites { min-height: 44px; }
+:root[data-style="blueprint"] .categories {
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: var(--control-radius);
+  padding: 3px;
+  gap: 3px;
+}
+:root[data-style="blueprint"] .categories button {
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding-inline: 20px;
+  border-radius: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+:root[data-style="blueprint"] .categories button.active { color: var(--ink); background: var(--glass-lens-fill); box-shadow: var(--glass-lens-shadow); }
+:root[data-style="blueprint"] .catalog-toolbar { gap: 8px; margin: 16px 0 14px; }
+:root[data-style="blueprint"] :is(.search-field, .filter-button, .sort-trigger) {
+  height: 44px;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-style="blueprint"] .search-field input { font-size: 14px; }
+:root[data-style="blueprint"] .search-field input::placeholder { color: var(--faint); }
+:root[data-style="blueprint"] .search-field:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root[data-style="blueprint"] .search-field button { width: 32px; height: 40px; }
+:root[data-style="blueprint"] .sort-control { flex-basis: 214px; }
+:root[data-style="blueprint"] .sort-trigger { color: var(--muted); }
+:root[data-style="blueprint"] .sort-menu { border-radius: var(--card-radius); background: var(--surface); padding: 4px; }
+:root[data-style="blueprint"] .sort-menu > button { border-radius: 2px; font-size: 13px; }
+:root[data-style="blueprint"] .sort-menu > button[aria-checked="true"] { box-shadow: var(--glass-lens-shadow); }
+:root[data-style="blueprint"] .catalog-terms {
+  padding: 0 0 16px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+:root[data-style="blueprint"] .purchase-terms { font-size: 12px; gap: 8px 24px; }
+
+/* At 1440px: 3 × 408 + 2 × 12 = 1248. Each record puts media beside metadata. */
+:root[data-style="blueprint"] .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+:root[data-style="blueprint"] .product-card {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  padding: 6px;
+  min-width: 0;
+  min-height: 218px;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+:root[data-style="blueprint"] .product-photo {
+  min-height: 204px;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 2px;
+  background: var(--raised);
+}
+:root[data-style="blueprint"] .product-placeholder {
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  background: var(--raised);
+  color: var(--faint);
+  font-size: 11px;
+}
+:root[data-style="blueprint"] .product-card:nth-child(n) .product-placeholder { background: var(--raised); }
+:root[data-style="blueprint"] .product-placeholder > svg { width: 34px; height: 34px; color: var(--muted); opacity: .65; }
+:root[data-style="blueprint"] .product-info { display: flex; flex-direction: column; min-width: 0; padding: 10px 10px 4px 14px; }
+:root[data-style="blueprint"] .product-heading { align-items: start; flex-wrap: wrap; gap: 9px; }
+:root[data-style="blueprint"] .product-name { font-size: 14px; font-weight: 600; line-height: 1.5; }
+:root[data-style="blueprint"] .color-dots { gap: 5px; margin-top: 6px; }
+:root[data-style="blueprint"] .color-dots i { width: 7px; height: 7px; border-radius: 1px; }
+:root[data-style="blueprint"] .product-info > p { font-size: 12px; line-height: 1.6; margin: 8px 0 16px; min-height: 0; }
+:root[data-style="blueprint"] .product-bottom {
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+:root[data-style="blueprint"] .price-group { gap: 3px 8px; }
+:root[data-style="blueprint"] .price-group strong { font-size: 15px; font-weight: 650; }
+:root[data-style="blueprint"] .price-group del { font-size: 11px; }
+:root[data-style="blueprint"] .add-button { width: 44px; height: 44px; flex: 0 0 44px; border-radius: var(--control-radius); border-color: var(--glass-edge); background: var(--raised); }
+:root[data-style="blueprint"] .favorite-button { width: 44px; height: 44px; top: 6px; right: 6px; border-radius: var(--control-radius); color: var(--ink); background: var(--glass-nav-fill); }
+:root[data-style="blueprint"] .favorite-button.is-favorite { color: var(--action-ink); background: var(--accent); }
+:root[data-style="blueprint"] .product-tag {
+  top: auto;
+  bottom: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  padding: 4px 6px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--purple);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+:root[data-style="blueprint"] .photo-sizes { bottom: 44px; border-radius: 2px; background: var(--surface); font-size: 11px; padding: 5px 8px; }
+:root[data-style="blueprint"] .catalog-skeleton > div { aspect-ratio: 1.85; border-radius: var(--card-radius); background: var(--raised); }
+:root[data-style="blueprint"] .catalog-skeleton > span { background: var(--line); border-radius: 2px; }
+
+:root[data-style="blueprint"] .dock-wrap {
+  left: max(16px, env(safe-area-inset-left, 0px), var(--app-safe-left, 0px), calc((100% - 448px) / 2));
+  right: max(16px, env(safe-area-inset-right, 0px), var(--app-safe-right, 0px), calc((100% - 448px) / 2));
+  bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+}
+:root[data-style="blueprint"] .bottom-dock {
+  height: 72px;
+  padding: 5px;
+  border-radius: var(--dock-radius);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(230, 238, 250, .06);
+}
+:root[data-style="blueprint"] .dock-lens {
+  top: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 4);
+  height: calc(100% - 10px);
+  border-radius: 2px;
+  transition: transform 180ms var(--ease);
+}
+:root[data-style="blueprint"] .bottom-dock > button { border-radius: 2px; font-size: 11px; font-weight: 550; color: var(--muted); gap: 5px; }
+:root[data-style="blueprint"] .bottom-dock > button + button { border-left: 1px solid var(--line); }
+:root[data-style="blueprint"] .bottom-dock > button.active { color: var(--ink); }
+:root[data-style="blueprint"] .dock-label-chat { font-size: 11px; line-height: 1.15; letter-spacing: -.025em; }
+:root[data-style="blueprint"] .dock-badge { border-radius: 2px; background: var(--accent); color: var(--action-ink); }
+:root[data-style="blueprint"] .toast { border-radius: var(--card-radius); background: var(--glass-nav-fill); font-size: 12px; }
+:root[data-style="blueprint"] .toast button { color: var(--accent); min-height: 32px; }
+:root[data-style="blueprint"] .primary-button { border-radius: var(--control-radius); color: var(--action-ink); font-size: 13px; }
+:root[data-style="blueprint"] .text-link { color: var(--purple); }
+:root[data-style="blueprint"] .empty-state { padding: 56px 20px 64px; gap: 0; }
+:root[data-style="blueprint"] .empty-state h2 { max-width: 28ch; font-size: 22px; font-weight: 550; }
+:root[data-style="blueprint"] .empty-state > .primary-button { margin-top: 22px; }
+:root[data-style="blueprint"] .empty-icon { color: var(--faint); }
+
+:root[data-style="blueprint"] .sheet { border-radius: var(--card-radius); background: var(--surface); border-color: var(--glass-edge); }
+:root[data-style="blueprint"] .sheet-top { background: var(--glass-nav-fill); border-bottom: 1px solid var(--line); padding-block: 12px; margin-bottom: 20px; font-size: 12px; }
+:root[data-style="blueprint"] .sheet-handle { background: var(--faint); border-radius: 1px; }
+:root[data-style="blueprint"] .product-detail { gap: 24px; }
+:root[data-style="blueprint"] .detail-photo { aspect-ratio: 4 / 5; border: 1px solid var(--line); border-radius: var(--control-radius); }
+:root[data-style="blueprint"] .detail-content h2 { font-size: 23px; font-weight: 600; }
+:root[data-style="blueprint"] .detail-price { border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+:root[data-style="blueprint"] .detail-price strong { font-size: 23px; }
+:root[data-style="blueprint"] .choice-group { margin-top: 18px; }
+:root[data-style="blueprint"] .choice-group legend { font-size: 13px; }
+:root[data-style="blueprint"] .size-options > button { border-radius: var(--control-radius); border-color: var(--glass-edge); font-size: 12px; }
+:root[data-style="blueprint"] .size-options > button.selected { background: var(--accent); border-color: var(--accent); color: var(--action-ink); }
+:root[data-style="blueprint"] .size-options > button:disabled { color: var(--faint); border-color: var(--line); }
+:root[data-style="blueprint"] :is(.size-guide, .gallery-thumbnail, .gallery-counter) { border-radius: var(--control-radius); background: var(--raised); }
+:root[data-style="blueprint"] .gallery-arrow { border-radius: var(--control-radius); }
+:root[data-style="blueprint"] .detail-description { color: var(--muted); font-size: 13px; }
+:root[data-style="blueprint"] .product-terms { color: var(--muted); }
+:root[data-style="blueprint"] :is(.filters-content h2, .info-content h2, .checkout-content h2) { font-size: 24px; font-weight: 600; }
+:root[data-style="blueprint"] :is(.form-select, .custom-checkbox, .delivery-methods > label, .checkout-methods > label, .checkout-field input, .checkout-field textarea, .checkout-card, .checkout-back, .checkout-contact-methods > div, .checkout-contact-methods span) { border-radius: var(--control-radius); }
+:root[data-style="blueprint"] :is(.checkout-card, .size-guide, .store-notice) { background: var(--raised); }
+:root[data-style="blueprint"] .checkout-contact-methods input:checked + span { color: var(--action-ink); background: var(--accent); }
+:root[data-style="blueprint"] :is(.delivery-methods > label.selected, .checkout-methods > label.selected) { background: var(--glass-lens-fill); border-color: var(--accent); }
+:root[data-style="blueprint"] .checkout-field input,
+:root[data-style="blueprint"] .checkout-field textarea { background: var(--surface); }
+
+:root[data-style="blueprint"] .page-top { margin-top: 24px; }
+:root[data-style="blueprint"] .cart-layout { grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; margin-top: 24px; }
+:root[data-style="blueprint"] .cart-item { gap: 16px; padding: 0 0 18px; margin: 0 0 18px; }
+:root[data-style="blueprint"] .cart-photo { width: 88px; height: 112px; border-radius: var(--control-radius); border: 1px solid var(--line); }
+:root[data-style="blueprint"] .quantity-control { width: 132px; height: 44px; border-radius: var(--control-radius); margin-top: 12px; }
+:root[data-style="blueprint"] .quantity-control > button { width: 44px; height: 42px; }
+:root[data-style="blueprint"] .quantity-control > span { font-size: 12px; }
+:root[data-style="blueprint"] .remove-item { border-radius: var(--control-radius); }
+:root[data-style="blueprint"] .cart-summary { padding: 20px; border-radius: var(--card-radius); background: var(--surface); box-shadow: none; }
+:root[data-style="blueprint"] .cart-summary h2 { font-size: 18px; font-weight: 600; margin-bottom: 20px; }
+:root[data-style="blueprint"] .cart-summary > .cart-total { line-height: 1.6; }
+:root[data-style="blueprint"] :is(.cart-code-apply, .order-status-action, .store-notice, .store-notice > button, .order-history-list > li) { border-radius: var(--control-radius); }
+
+:root[data-style="blueprint"] .account-page { margin-top: 24px; }
+:root[data-style="blueprint"] .account-page-header { padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+:root[data-style="blueprint"] .account-profile-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+:root[data-style="blueprint"] .account-profile-body { gap: 24px; }
+:root[data-style="blueprint"] .account-panel { border-radius: var(--card-radius); border-color: var(--line); background: var(--surface); box-shadow: none; }
+:root[data-style="blueprint"] :is(.account-benefits, .account-level) { padding: 20px; }
+:root[data-style="blueprint"] .account-benefits { background: var(--surface); }
+:root[data-style="blueprint"] .account-benefit-stats { gap: 16px; margin: 20px 0; }
+:root[data-style="blueprint"] .account-benefit-stats dd { font-size: 28px; }
+:root[data-style="blueprint"] .account-purchase-total { margin-block: 20px; }
+:root[data-style="blueprint"] .account-purchase-total > div { align-items: start; }
+:root[data-style="blueprint"] .account-purchase-total dd { font-size: 26px; }
+:root[data-style="blueprint"] .account-level-track { height: 4px; border-radius: 1px; background: var(--raised); }
+:root[data-style="blueprint"] .account-orders { padding: 20px 20px 12px; }
+:root[data-style="blueprint"] .account-orders-empty { padding-block: 24px; }
+:root[data-style="blueprint"] .account-profile-features summary { min-height: 64px; }
+:root[data-style="blueprint"] .account-disclosure summary { padding-block: 14px; }
+:root[data-style="blueprint"] .account-page .account-primary-button { border-radius: var(--control-radius); color: var(--action-ink); background: var(--accent); }
+:root[data-style="blueprint"] .account-page .account-primary-button:disabled { background: var(--raised); color: var(--muted); border-color: var(--line); }
+:root[data-style="blueprint"] .account-page .account-icon-button { border-radius: var(--control-radius); }
+:root[data-style="blueprint"] :is(.account-service-note, .store-support-contact, .referral-link-field, .discount-code-controls input, .discount-code-controls button) { border-radius: var(--control-radius); }
+:root[data-style="blueprint"] .account-service-note { border-color: var(--line); color: var(--ink); background: var(--surface); margin-bottom: 20px; }
+:root[data-style="blueprint"] .store-chat-faq { max-width: 880px; }
+:root[data-style="blueprint"] .store-support-contact { background: var(--surface); }
+:root[data-style="blueprint"] .referral-content { padding-left: 0; }
+:root[data-style="blueprint"] .distributor-disclosure > .discount-code-form { padding-inline: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-style="blueprint"] :is(.filter-button, .sort-trigger, .icon-button, .delivery-shortcut):hover { background: var(--raised); border-color: var(--glass-nav-edge); }
+  :root[data-style="blueprint"] .product-card:hover { border-color: var(--glass-nav-edge); }
+  :root[data-style="blueprint"] .product-card:hover .photo-button img { transform: none; }
+  :root[data-style="blueprint"] .favorite-button:hover { transform: none; background: var(--surface); }
+  :root[data-style="blueprint"] .favorite-button.is-favorite:hover { background: var(--accent); }
+  :root[data-style="blueprint"] .add-button:hover { color: var(--action-ink); background: var(--accent); border-color: var(--accent); }
+  :root[data-style="blueprint"] .primary-button:hover,
+  :root[data-style="blueprint"] .account-page .account-primary-button:not(:disabled):hover { background: var(--purple); }
+  :root[data-style="blueprint"] :is(.cart-code-apply, .order-status-action):not(:disabled):hover { background: var(--raised); border-color: var(--accent); }
+}
+
+@media (max-width: 1100px) {
+  :root[data-style="blueprint"] .app-shell { --shell-gutter: 24px; }
+  :root[data-style="blueprint"] .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :root[data-style="blueprint"] .product-card { min-height: 200px; grid-template-columns: minmax(0, .75fr) minmax(0, 1fr); }
+  :root[data-style="blueprint"] .product-photo { min-height: 186px; }
+}
+@media (min-width: 1051px) {
+  :root[data-style="blueprint"][data-telegram-desktop-fullscreen] .product-grid { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
+}
+@media (max-width: 800px) {
+  :root[data-style="blueprint"] .cart-layout { grid-template-columns: minmax(0, 1fr); }
+  :root[data-style="blueprint"] .cart-summary { position: static; }
+  :root[data-style="blueprint"] .account-profile-overview { grid-template-columns: minmax(0, 1fr); }
+  :root[data-style="blueprint"] .account-profile-body { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  :root[data-style="blueprint"] .app-shell { --shell-gutter: 16px; }
+  :root[data-style="blueprint"] .app-header { height: 68px; margin-bottom: 16px; gap: 4px; }
+  :root[data-style="blueprint"] .brand-name { font-size: clamp(18px, 4.8vw, 22px); }
+  :root[data-style="blueprint"] .delivery-shortcut { background: transparent; padding-inline: 0; font-size: 11px; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-style="blueprint"] .header-actions .icon-button { width: 44px; height: 44px; }
+  :root[data-style="blueprint"] .catalog-top { min-height: 36px; margin-bottom: 14px; gap: 8px; }
+  :root[data-style="blueprint"] .section-title { gap: 8px; }
+  :root[data-style="blueprint"] .section-title h1 { font-size: 22px; }
+  :root[data-style="blueprint"] .product-count { font-size: 11px; }
+  :root[data-style="blueprint"] .catalog-favorites { font-size: 11px; }
+  :root[data-style="blueprint"] .categories { width: max-content; margin-inline: auto; }
+  :root[data-style="blueprint"] .categories button { min-height: 44px; padding-inline: 15px; }
+  :root[data-style="blueprint"] .catalog-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; margin-block: 12px; }
+  :root[data-style="blueprint"] .search-field { height: 44px; padding-inline: 12px; }
+  :root[data-style="blueprint"] .search-field input { font-size: 16px; }
+  :root[data-style="blueprint"] .filter-button { height: 44px; width: 44px; }
+  :root[data-style="blueprint"] .sort-control { grid-column: 1 / -1; }
+  :root[data-style="blueprint"] .sort-trigger { width: 214px; height: 44px; }
+  :root[data-style="blueprint"] .catalog-terms { padding-bottom: 12px; margin-bottom: 12px; }
+  :root[data-style="blueprint"] .purchase-terms { font-size: 11px; gap: 6px 14px; }
+  /* 390px: 2 × 173 + 12 = 358. The media moves above the metadata. */
+  :root[data-style="blueprint"] .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  :root[data-style="blueprint"] .product-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; padding: 5px; min-height: 0; }
+  :root[data-style="blueprint"] .product-photo { aspect-ratio: 1 / 1; min-height: 0; height: auto; }
+  :root[data-style="blueprint"] .product-info { padding: 10px 5px 5px; }
+  :root[data-style="blueprint"] .product-heading { gap: 4px; }
+  :root[data-style="blueprint"] .product-name { font-size: 12px; line-height: 1.5; }
+  :root[data-style="blueprint"] .color-dots { margin-top: 5px; }
+  :root[data-style="blueprint"] .product-info > p { font-size: 11px; margin: 6px 0 12px; line-height: 1.6; }
+  :root[data-style="blueprint"] .product-bottom { padding-top: 8px; }
+  :root[data-style="blueprint"] .price-group { column-gap: 4px; }
+  :root[data-style="blueprint"] .price-group strong { font-size: 13px; }
+  :root[data-style="blueprint"] .product-bottom .price-group { flex-direction: column; align-items: flex-start; }
+  :root[data-style="blueprint"] .favorite-button { width: 44px; height: 44px; top: 4px; right: 4px; }
+  :root[data-style="blueprint"] .product-tag { left: 6px; bottom: 6px; max-width: calc(100% - 12px); }
+  :root[data-style="blueprint"] .catalog-skeleton > div { aspect-ratio: 1; }
+  :root[data-style="blueprint"] .bottom-dock { height: 72px; }
+  :root[data-style="blueprint"] .dock-wrap { bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px))); }
+  :root[data-style="blueprint"] .sheet { border-radius: 6px 6px 0 0; }
+  :root[data-style="blueprint"] .sheet-top { padding-top: 18px; margin-bottom: 16px; }
+  :root[data-style="blueprint"] .product-detail { gap: 20px; padding-inline: max(18px, var(--sheet-safe-left, 0px)) max(18px, var(--sheet-safe-right, 0px)); }
+  :root[data-style="blueprint"] .detail-photo { aspect-ratio: 5 / 4; }
+  :root[data-style="blueprint"] .detail-content h2 { font-size: 23px; }
+  :root[data-style="blueprint"] .detail-price strong { font-size: 23px; }
+  :root[data-style="blueprint"] .cart-item { gap: 12px; }
+  :root[data-style="blueprint"] .cart-photo { width: 76px; height: 102px; }
+  :root[data-style="blueprint"] .cart-item-content > strong { font-size: 14px; margin-top: 8px; }
+  :root[data-style="blueprint"] .cart-summary { padding: 18px; }
+  :root[data-style="blueprint"] .account-page-header h1 { font-size: 24px; }
+  :root[data-style="blueprint"] :is(.account-benefits, .account-level, .account-orders) { padding: 18px; }
+  :root[data-style="blueprint"] .account-profile-overview { margin-bottom: 20px; }
+  :root[data-style="blueprint"] .account-profile-body { gap: 24px; }
+}
+@media (max-width: 370px) {
+  :root[data-style="blueprint"] .app-shell { --shell-gutter: 14px; }
+  :root[data-style="blueprint"] .product-grid { gap: 10px; }
+  :root[data-style="blueprint"] .product-info { padding-inline: 3px; }
+  :root[data-style="blueprint"] .price-group strong { font-size: 12px; }
+  :root[data-style="blueprint"] .product-placeholder > svg { width: 28px; height: 28px; }
+  :root[data-style="blueprint"] .quantity-control { width: 116px; }
+  :root[data-style="blueprint"] .cart-photo { width: 58px; height: 84px; }
+  :root[data-style="blueprint"] .cart-photo .product-placeholder { font-size: 11px; gap: 5px; }
+  :root[data-style="blueprint"] .cart-item { gap: 8px; }
+  :root[data-style="blueprint"] .cart-item .remove-item { width: 44px; }
+  :root[data-style="blueprint"] .dock-label-chat { font-size: 11px; letter-spacing: -.04em; }
+}
+@media (pointer: coarse) {
+  :root[data-style="blueprint"] :is(.search-field input, .referral-link-field, .discount-code-controls input, .form-select) { font-size: 16px; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-style="blueprint"] :is(.glass, .glass-navigation, .sheet-top, .toast) { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :root[data-style="blueprint"] :is(.categories button.active, .dock-lens, .sort-menu > button[aria-checked="true"]) { background: var(--raised); }
+}
+@media (prefers-contrast: more) {
+  :root[data-style="blueprint"] :is(.glass, .glass-navigation, .product-card, .account-panel) { background: var(--surface); border-color: var(--muted); }
+  :root[data-style="blueprint"] :is(.categories button.active, .dock-lens, .sort-menu > button[aria-checked="true"]) { background: var(--raised); box-shadow: inset 0 0 0 1px var(--accent); }
+}
+@supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  :root[data-style="blueprint"] :is(.glass, .glass-navigation, .sheet-top, .toast) { background: var(--surface); }
+}

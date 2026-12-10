@@ -1,0 +1,12 @@
+{
+  "name": "mini-app-lockpick",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/portfolio.mjs dev --app lock",
+    "build": "node ../../scripts/portfolio.mjs build --app lock",
+    "preview": "node ../../scripts/portfolio.mjs preview --app lock",
+    "check": "node .qa/check.mjs"
+  }
+}

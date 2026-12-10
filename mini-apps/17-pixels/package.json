@@ -1,0 +1,12 @@
+{
+  "name": "pixel-stickers-mini-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/portfolio.mjs dev --app pixels",
+    "build": "node ../../scripts/portfolio.mjs build --app pixels",
+    "preview": "node ../../scripts/portfolio.mjs preview --app pixels",
+    "check": "node .qa/check.mjs"
+  }
+}

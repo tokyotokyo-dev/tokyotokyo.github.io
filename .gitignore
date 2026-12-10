@@ -1,0 +1,17 @@
+node_modules/
+dist/
+artifacts/
+.taste-skill/
+.impeccable/
+.env
+.env.*
+!.env.example
+last.json
+*.tsbuildinfo
+ANTI-SLOP.md
+**/.qa/*
+!**/.qa/check.mjs
+!**/.qa/build.mjs
+!**/.qa/serve.mjs
+!**/.qa/physics.mjs
+!**/.qa/tsconfig.json

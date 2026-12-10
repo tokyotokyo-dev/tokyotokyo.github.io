@@ -1,0 +1,1 @@
+{"name":"placeholder-sport","private":true,"type":"module","scripts":{"dev":"node ../../scripts/portfolio.mjs dev --app sport","build":"node ../../scripts/portfolio.mjs build --app sport","preview":"node ../../scripts/portfolio.mjs preview --app sport"}}

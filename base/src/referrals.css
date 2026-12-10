@@ -1,0 +1,30 @@
+.referral-disclosure { min-width: 0; }
+/* Keep the rotating 17px chevron inside the disclosure at intermediate angles. */
+.account-disclosure.referral-disclosure > summary { padding-right: 4px; }
+.referral-disclosure summary small { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.referral-content { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; padding: 2px 8px 18px 34px; }
+.referral-content > .referral-label { font-size: 13px; font-weight: 600; line-height: 1.5; }
+.referral-link-field { display: block; width: 100%; min-width: 0; min-height: 46px; padding: 11px 13px; font: inherit; font-size: 14px; color: var(--ink); background: var(--glass-fill); border: 1px solid var(--glass-edge); border-radius: 10px; user-select: text; -webkit-user-select: text; }
+.referral-link-field:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.referral-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; width: 100%; }
+.referral-actions > .account-primary-button { max-width: 100%; }
+.referral-share, .referral-refresh { display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 44px; max-width: 100%; padding: 8px 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; line-height: 1.5; text-align: left; cursor: pointer; text-decoration: none; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.referral-share:focus-visible, .referral-refresh:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.referral-refresh:disabled { color: var(--muted); cursor: default; }
+.referral-actions > :active, .referral-refresh:not(:disabled):active { transform: scale(.975); }
+.referral-content > p { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.referral-content > .referral-hint { color: var(--muted); }
+.referral-content > .referral-error { color: var(--danger); }
+.referral-content > .referral-notice { color: var(--ink); }
+
+@media (hover: hover) and (pointer: fine) {
+  .referral-share:hover, .referral-refresh:not(:disabled):hover { text-decoration: underline; text-underline-offset: 4px; }
+}
+
+@media (pointer: coarse) {
+  .referral-link-field { font-size: 16px; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .referral-link-field { background: var(--surface); border-color: var(--muted); }
+}

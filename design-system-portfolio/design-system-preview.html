@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio: образец системы</title>
+  <link rel="stylesheet" href="./design-system.css">
+  <style>
+    body { margin: 0; padding: 32px; font: 16px/1.6 system-ui, sans-serif; color: var(--portfolio-text); background: var(--portfolio-ground); }
+    main { max-width: 960px; margin: auto; }
+    h1 { font-size: 28px; } h2 { font-size: 17px; }
+    nav { display: flex; gap: 24px; flex-wrap: wrap; }
+    a { min-height: 44px; display: inline-flex; align-items: center; color: inherit; text-underline-offset: 5px; }
+    section { margin-top: 32px; }
+    dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    dd { margin: 0; color: var(--portfolio-muted); }
+    p { max-width: 65ch; color: var(--portfolio-muted); }
+    button { min-height: 44px; padding: 8px 14px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+    button:hover { background: var(--portfolio-surface); }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+    @media(max-width: 500px) { body { padding: 16px; } }
+  </style>
+</head>
+<body>
+<main>
+  <nav aria-label="Примеры страниц"><a href="../index.html">Галерея</a><a href="../mini-apps/store/">Магазин</a></nav>
+  <h1>Галерея проектов</h1>
+  <button type="button" id="theme">Светлая тема</button>
+  <section><h2>Цвета</h2><dl><dt>Фон</dt><dd>--portfolio-ground</dd><dt>Текст</dt><dd>--portfolio-text</dd><dt>Подписи</dt><dd>--portfolio-muted</dd><dt>Hover</dt><dd>--portfolio-surface</dd></dl></section>
+  <section><h2>Компоновка</h2><p>Снимки работы, названия и короткие описания. Три колонки на большом экране, две на планшете и одна на телефоне. Без формы имени, счётчика проектов и рекламного вступления.</p></section>
+</main>
+<script>
+  document.getElementById('theme').addEventListener('click', event => {
+    const light = document.documentElement.dataset.appearance !== 'light';
+    document.documentElement.dataset.appearance = light ? 'light' : 'dark';
+    event.currentTarget.textContent = light ? 'Тёмная тема' : 'Светлая тема';
+  });
+</script>
+</body>
+</html>

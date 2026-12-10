@@ -1,0 +1,48 @@
+:root[data-style="graphite"] {
+  --ground: #101113;
+  --surface: #1a1b1e;
+  --raised: #26272b;
+  --ink: #f0f0f2;
+  --muted: #b7b8bd;
+  --faint: #a3a4aa;
+  --line: #38393e;
+  --glass-fill: #1a1b1e;
+  --glass-edge: #393a3f;
+  --glass-nav-fill: #1a1b1ef2;
+  --glass-nav-edge: #414247;
+  --glass-lens-fill: #38393e;
+  --glass-lens-shadow: none;
+  --accent: #e1e1e3;
+  --purple: #c3c4c9;
+  --danger: #ffb0ab;
+  --action-ink: #17181a;
+  --control-radius: 8px;
+  --card-radius: 8px;
+  --dock-radius: 16px;
+  --brand-font: 'Manrope Variable', sans-serif;
+  --brand-weight: 650;
+}
+
+:root[data-style="graphite"] .app-header { height: 90px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+:root[data-style="graphite"] .brand-name { font-size: 27px; letter-spacing: -.035em; }
+:root[data-style="graphite"] .categories { background: transparent; border: 0; border-radius: 0; padding: 0; gap: 8px; box-shadow: none; }
+:root[data-style="graphite"] .categories button { border-radius: 6px; border: 1px solid var(--line); padding-inline: 24px; }
+:root[data-style="graphite"] .categories button.active { background: var(--ink); color: var(--ground); }
+:root[data-style="graphite"] .product-photo { aspect-ratio: 1; }
+:root[data-style="graphite"] .product-info { padding: 16px 0 0; }
+:root[data-style="graphite"] .product-placeholder > svg { width: 42px; height: 42px; }
+:root[data-style="graphite"] .product-bottom { margin-top: 13px; }
+:root[data-style="graphite"] .product-name { font-size: 14px; font-weight: 550; }
+:root[data-style="graphite"] .bottom-dock { border-radius: var(--dock-radius); }
+:root[data-style="graphite"] .dock-lens { border-radius: 10px; }
+:root[data-style="graphite"] .bottom-dock > button { border-radius: 10px; }
+:root[data-style="graphite"] .product-tag { border-radius: 4px; }
+
+@media (max-width: 700px) {
+  :root[data-style="graphite"] .app-header { height: 78px; margin-bottom: 20px; }
+  :root[data-style="graphite"] .brand-name { font-size: 22px; }
+  :root[data-style="graphite"] .categories { width: max-content; margin-inline: auto; }
+  :root[data-style="graphite"] .categories button { padding-inline: 18px; }
+  :root[data-style="graphite"] .product-name { font-size: 13px; }
+  :root[data-style="graphite"] .product-grid { gap: 28px 12px; }
+}

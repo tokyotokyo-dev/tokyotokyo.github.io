@@ -1,0 +1,32 @@
+.discount-code-form { min-width: 0; padding: 18px 0; }
+.discount-code-form > label, .discount-code-label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.discount-code-controls { display: flex; gap: 10px; align-items: center; }
+.discount-code-controls input { flex: 1; width: 100%; min-width: 0; min-height: 48px; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ink); background: #ffffff04; border: 1px solid var(--line); border-radius: 12px; caret-color: var(--accent); }
+.discount-code-controls input[aria-invalid="true"] { border-color: var(--danger); }
+.discount-code-controls input:focus-visible { outline-offset: 2px; }
+.discount-code-controls button { flex-shrink: 0; min-height: 48px; padding: 10px 17px; font-size: 13px; border-radius: 24px; }
+.discount-code-controls button:disabled { opacity: .6; cursor: default; }
+.discount-code-hint, .discount-code-error, .discount-code-success { font-size: 13px; line-height: 1.6; margin-top: 12px; overflow-wrap: anywhere; }
+.discount-code-hint { color: var(--muted); }
+.discount-code-error { color: var(--danger); }
+.discount-code-success { color: var(--accent); }
+.discount-code-remove { display: block; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; font-size: 13px; margin-top: 4px; }
+.discount-code-preview { margin-block: 16px; }
+.discount-code-preview .discount-code-form { padding-block: 0; }
+.discount-code-preview .discount-code-controls button { background: var(--ink); color: var(--surface); }
+.distributor-disclosure > .discount-code-form { padding-inline: 18px; }
+.distributor-disclosure > .discount-code-form > p { margin: 12px 0 0; padding: 0; }
+.distributor-disclosure .discount-code-controls { flex-wrap: wrap; }
+.distributor-disclosure .discount-code-controls input { flex-basis: 150px; }
+/* Keep the rotating chevron inside the disclosure throughout its transition. */
+.distributor-disclosure > summary { padding-right: 4px; }
+.distributor-disclosure summary small { overflow-wrap: anywhere; }
+.account-page .discount-code-form > p { margin-top: 12px; }
+.checkout-costs .discount-cost > span, .cart-summary .discount-cost > span { color: var(--accent); overflow-wrap: anywhere; }
+.cart-summary .discount-cost { justify-content: flex-start; }
+.checkout-details > div.discount-cost { grid-template-columns: minmax(0, 1fr); }
+.checkout-details .discount-cost > dd { color: var(--accent); overflow-wrap: anywhere; }
+@media (max-width: 370px) {
+  .discount-code-controls { flex-wrap: wrap; }
+  .discount-code-controls button { width: 100%; }
+}

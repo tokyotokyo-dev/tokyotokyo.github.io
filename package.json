@@ -1,0 +1,22 @@
+{
+  "name": "placeholder-mini-apps",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "setup": "npm --prefix base install",
+    "dev": "node scripts/portfolio.mjs dev",
+    "build": "node scripts/portfolio.mjs build",
+    "preview": "node scripts/portfolio.mjs preview",
+    "check": "node scripts/verify.mjs",
+    "package:progrev": "node scripts/package-progrev.mjs",
+    "package:shain": "node scripts/package-shain.mjs",
+    "package:video-downloader": "node scripts/package-video-downloader.mjs",
+    "package:kwork-parser": "node scripts/package-external-parser.mjs kwork-parser",
+    "package:youtube-parser": "node scripts/package-external-parser.mjs youtube-parser",
+    "package:telegram-shop-prototype": "node scripts/package-external-parser.mjs telegram-shop-prototype",
+    "package:telegram-subscription-bot": "node scripts/package-external-parser.mjs telegram-subscription-bot",
+    "package:autojointg": "node scripts/package-external-parser.mjs autojointg"
+  }
+}

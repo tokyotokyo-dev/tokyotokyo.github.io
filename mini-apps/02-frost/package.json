@@ -1,0 +1,1 @@
+{"name":"placeholder-frost","private":true,"type":"module","scripts":{"dev":"node ../../scripts/portfolio.mjs dev --app frost","build":"node ../../scripts/portfolio.mjs build --app frost","preview":"node ../../scripts/portfolio.mjs preview --app frost"}}

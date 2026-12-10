@@ -1,0 +1,12 @@
+{
+  "name": "lofi-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/portfolio.mjs dev --app lofi",
+    "build": "node ../../scripts/portfolio.mjs build --app lofi",
+    "preview": "node ../../scripts/portfolio.mjs preview --app lofi",
+    "check": "node .qa/check.mjs"
+  }
+}

@@ -1,0 +1,1 @@
+{"name":"placeholder-graphite","private":true,"type":"module","scripts":{"dev":"node ../../scripts/portfolio.mjs dev --app graphite","build":"node ../../scripts/portfolio.mjs build --app graphite","preview":"node ../../scripts/portfolio.mjs preview --app graphite"}}

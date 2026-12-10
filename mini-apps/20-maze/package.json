@@ -1,0 +1,12 @@
+{
+  "name": "mini-app-maze",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/portfolio.mjs dev --app maze",
+    "build": "node ../../scripts/portfolio.mjs build --app maze",
+    "preview": "node ../../scripts/portfolio.mjs preview --app maze",
+    "check": "node .qa/check.mjs"
+  }
+}

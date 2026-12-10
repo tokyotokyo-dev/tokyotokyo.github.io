@@ -1,0 +1,12 @@
+[project]
+name = "telegram-video-bot"
+version = "1.0.0"
+description = "Telegram video downloader with a bounded SQLite queue"
+requires-python = ">=3.11"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

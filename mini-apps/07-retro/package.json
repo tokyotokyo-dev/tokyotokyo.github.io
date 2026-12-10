@@ -1,0 +1,1 @@
+{"name":"placeholder-retro","private":true,"type":"module","scripts":{"dev":"node ../../scripts/portfolio.mjs dev --app retro","build":"node ../../scripts/portfolio.mjs build --app retro","preview":"node ../../scripts/portfolio.mjs preview --app retro"}}

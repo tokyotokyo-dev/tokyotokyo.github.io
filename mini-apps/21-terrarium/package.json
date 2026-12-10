@@ -1,0 +1,1 @@
+{"name":"terrarium","private":true,"type":"module","scripts":{"dev":"node ../../scripts/portfolio.mjs dev --app terrarium","build":"node ../../scripts/portfolio.mjs build --app terrarium","preview":"node ../../scripts/portfolio.mjs preview --app terrarium"}}

@@ -1,0 +1,16 @@
+{
+  "meta": { "name": "Portfolio index", "version": "2.0.0", "description": "Navigation and actual project screenshots; independent apps keep their own tokens." },
+  "colors": {
+    "background": { "value": "#141416", "usage": "Gallery ground" },
+    "surface": { "value": "#202023", "usage": "Preview loading background" },
+    "text": { "value": "#ededf0", "usage": "Headings, links and body text" },
+    "muted": { "value": "#a7a7af", "usage": "Project descriptions and inactive navigation" },
+    "control": { "value": "#4b4b50", "usage": "Input boundary" },
+    "line": { "value": "#353538", "usage": "Optional structural separator" }
+  },
+  "lightColors": { "background": "#f5f5f4", "surface": "#e8e8e7", "text": "#202023", "muted": "#5d5d65", "control": "#72727a", "line": "#b8b8bf" },
+  "typography": { "family": "Manrope Variable", "title": "28px", "navigation": "14px", "project": "17px", "description": "13px", "mobileDescription": "14px" },
+  "layout": { "maxWidth": "1240px", "columns": { "desktop": 3, "tablet": 2, "phone": 1 }, "previewAspect": "4 / 3", "previewPixels": "960 × 720" },
+  "spacing": { "mobileGutter": "16px", "tabletGutter": "24px", "desktopGutter": "40px", "gridGap": "24px", "touchMinimum": "44px" },
+  "motion": { "policy": "Instant section navigation, no entrance animation, visible hover and focus" }
+}

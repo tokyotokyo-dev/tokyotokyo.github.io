@@ -1,0 +1,29 @@
+:root { --ground: #f4f5f3; --ink: #272b25; --muted: #535b4e; --surface: #e1e5de; --hover: #ccd3c7; --selected: #2f4f39; --selected-ink: #fff; color: var(--ink); background: var(--ground); color-scheme: light; }
+:root[data-appearance="dark"] { --ground: #202320; --ink: #edf0e9; --muted: #b7c0b0; --surface: #333b31; --hover: #485243; --selected: #c5d8b3; --selected-ink: #1c2b17; color-scheme: dark; }
+html { scrollbar-color: var(--muted) var(--ground); }
+::selection { background: var(--selected); color: var(--selected-ink); }
+.terrarium-app { width: min(1680px, 100%); margin: auto; padding: 0 32px max(16px, env(safe-area-inset-bottom)); }
+.terrarium-app .lab-header { padding-block: 12px; }
+.terrarium-stage { position: relative; background: #262b22; }
+.terrarium-stage canvas { display: block; width: 100%; height: clamp(360px, calc(100svh - 265px), 760px); touch-action: none; cursor: grab; }
+.terrarium-views { display: flex; gap: 6px; padding-bottom: 10px; }
+.terrarium-stage canvas:active { cursor: grabbing; }
+.terrarium-stage canvas:focus-visible { outline: 3px solid #d0dec0; outline-offset: -5px; }
+.terrarium-app button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-width: 44px; min-height: 44px; padding: 10px 14px; border: 0; border-radius: 3px; background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600; cursor: pointer; }
+.terrarium-app button:disabled { cursor: not-allowed; opacity: .5; }
+.terrarium-app button:focus-visible { outline: 2px solid var(--selected); outline-offset: 3px; }
+.terrarium-app button[aria-pressed="true"] { background: var(--selected); color: var(--selected-ink); box-shadow: inset 0 -3px currentColor; }
+.terrarium-app button:active:not(:disabled) { transform: translateY(1px); }
+.terrarium-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; padding-top: 12px; }
+.terrarium-actions, .terrarium-camera, .terrarium-options { display: flex; gap: 6px; min-width: 0; }
+.terrarium-app button svg { flex: 0 0 auto; }
+.terrarium-camera { margin-left: auto; }
+.terrarium-options button { background: transparent; }
+.terrarium-camera button { padding-inline: 10px; }
+.terrarium-status { color: var(--muted); min-height: 34px; font-size: 13px; padding-top: 12px; line-height: 1.5; }
+.terrarium-message { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100% - 32px)); padding: 20px; background: var(--ground); color: var(--ink); font-size: 14px; line-height: 1.6; }
+.terrarium-message button { margin-top: 12px; }
+@media (hover: hover) and (pointer: fine) { .terrarium-app button:hover:not(:disabled) { background: var(--hover); color: var(--ink); } .terrarium-app button[aria-pressed="true"]:hover { background: var(--selected); color: var(--selected-ink); } }
+@media (max-width: 1000px) { .terrarium-app { padding-inline: 20px; } .terrarium-stage canvas { height: min(64vw, 580px, max(300px, calc(100svh - 265px))); } .terrarium-toolbar { gap: 10px; } }
+@media (max-width: 600px) { .terrarium-app { padding-inline: 10px; } .terrarium-app .lab-header { padding-block: 8px; } .terrarium-stage canvas { height: 86vw; max-height: 400px; } .terrarium-views button { flex: 1; padding-inline: 8px; } .terrarium-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; } .terrarium-actions button { padding-inline: 10px; gap: 7px; white-space: normal; } .terrarium-actions button:last-child { grid-column: 1 / -1; } .terrarium-camera { margin-left: 0; } .terrarium-options { margin-left: auto; gap: 2px; } .terrarium-options button { padding-inline: 7px; } }
+@media (prefers-reduced-motion: reduce) { .terrarium-app button:active:not(:disabled) { transform: none; } }

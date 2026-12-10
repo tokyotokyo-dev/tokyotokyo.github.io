@@ -1,0 +1,1 @@
+{"name":"placeholder-atelier","private":true,"type":"module","scripts":{"dev":"node ../../scripts/portfolio.mjs dev --app atelier","build":"node ../../scripts/portfolio.mjs build --app atelier","preview":"node ../../scripts/portfolio.mjs preview --app atelier"}}

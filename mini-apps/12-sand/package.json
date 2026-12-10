@@ -1,0 +1,13 @@
+{
+  "name": "falling-sand",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/portfolio.mjs dev --app sand",
+    "build": "node ../../scripts/portfolio.mjs build --app sand",
+    "preview": "node ../../scripts/portfolio.mjs preview --app sand",
+    "check": "node .qa/check.mjs",
+    "typecheck": "node ../../base/node_modules/typescript/bin/tsc -p tsconfig.json"
+  }
+}

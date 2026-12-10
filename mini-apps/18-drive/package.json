@@ -1,0 +1,14 @@
+{
+  "name": "night-drive-mini-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/portfolio.mjs dev --app drive",
+    "build": "node ../../scripts/portfolio.mjs build --app drive",
+    "preview": "node ../../scripts/portfolio.mjs preview --app drive",
+    "check": "node .qa/check.mjs",
+    "check:physics": "node .qa/physics.mjs",
+    "check:build": "node .qa/build.mjs"
+  }
+}

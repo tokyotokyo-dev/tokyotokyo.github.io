@@ -1,0 +1,222 @@
+:root { color: #ececef; background: #222327; }
+
+.sand-app {
+  --sand-ground: #222327;
+  --sand-surface: #2b2d32;
+  --sand-raised: #3d4047;
+  --sand-ink: #f0f0f2;
+  --sand-muted: #c0c2c9;
+  --sand-rule: #5d6069;
+  --sand-selection: #f0f0f2;
+  --sand-selected-ink: #24252a;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: max(0px, env(safe-area-inset-top)) max(0px, env(safe-area-inset-right)) max(0px, env(safe-area-inset-bottom)) max(0px, env(safe-area-inset-left));
+  color: var(--sand-ink);
+  background: var(--sand-ground);
+  color-scheme: dark;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  accent-color: var(--sand-ink);
+  scrollbar-color: #858894 var(--sand-ground);
+}
+
+.sand-app ::selection { color: #202126; background: #f2c968; }
+.sand-app .lab-header { max-width: none; min-height: 66px; margin: 0; padding: 11px 18px; gap: 6px; flex: 0 0 auto; flex-wrap: nowrap; }
+.sand-app .lab-header .lab-identity { flex: 1 1 auto; }
+.sand-app .lab-identity h1 { font-size: 19px; font-weight: 650; letter-spacing: -.025em; }
+.sand-app .lab-back { background: transparent; border-radius: 4px; color: var(--sand-muted); }
+.sand-app .portfolio-preferences button { border: 0; border-radius: 4px; }
+.sand-app .sand-workspace { display: flex; flex: 1 0 auto; flex-direction: column; max-width: none; min-height: 0; margin: 0; }
+
+.sand-app .sand-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  min-height: 74px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 8px 18px;
+  background: var(--sand-surface);
+}
+.sand-app .sand-scene-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sand-app .sand-scene-row label { color: var(--sand-muted); font-size: 13px; }
+.sand-app select {
+  width: 270px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 30px 8px 12px;
+  border: 1px solid var(--sand-rule);
+  border-radius: 4px;
+  background: var(--sand-ground);
+  color: var(--sand-ink);
+  font-size: 14px;
+}
+.sand-app .sand-playback { display: flex; gap: 4px; }
+.sand-app button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sand-ink);
+  font-size: 14px;
+  font-weight: 550;
+}
+.sand-app button:disabled { color: var(--sand-muted); cursor: not-allowed; opacity: .65; }
+.sand-app :is(button, select, summary, input, a):focus-visible { outline: 2px solid var(--sand-ink); outline-offset: 3px; }
+.sand-app button:active:not(:disabled) { background: var(--sand-raised); transform: none; }
+.sand-app .sand-primary { background: var(--sand-selection); color: var(--sand-selected-ink); }
+.sand-app .sand-playback button:not(.sand-primary):not(:disabled) { background: var(--sand-raised); }
+
+.sand-app .sand-stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  height: clamp(380px, calc(100dvh - 346px), 660px);
+  overflow: hidden;
+  background: #0c0d10;
+}
+.sand-app .sand-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+.sand-app .sand-canvas:focus-visible { outline: 2px solid #f2c968; outline-offset: -4px; }
+.sand-app .sand-canvas-error { position: absolute; inset: 25% 20px auto; max-width: 38ch; padding: 20px; background: var(--sand-surface); }
+
+.sand-app .sand-tools { flex: 0 0 auto; padding: 17px 18px 10px; background: var(--sand-surface); }
+.sand-app .sand-tools-heading { display: flex; align-items: center; min-height: 25px; margin: 0 0 4px; }
+.sand-app .sand-tools-heading h2 { color: var(--sand-ink); font-size: 14px; font-weight: 650; line-height: 1.3; }
+.sand-app .sand-materials { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.sand-app .sand-materials button {
+  justify-content: flex-start;
+  min-height: 54px;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  color: var(--sand-ink);
+}
+.sand-app .sand-materials button[aria-pressed="true"] { background: var(--sand-selection); color: var(--sand-selected-ink); }
+.sand-app .sand-material-icon {
+  --material-icon-ink: var(--material-dark);
+  --material-icon-detail: var(--material-highlight);
+  --material-icon-selected-ink: var(--material-light);
+  --material-icon-selected-detail: var(--material-dark);
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+.sand-app .sand-materials button[aria-pressed="true"] .sand-material-icon {
+  --material-icon-ink: var(--material-icon-selected-ink);
+  --material-icon-detail: var(--material-icon-selected-detail);
+}
+.sand-app .sand-tool-detail { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding-top: 5px; }
+.sand-app .sand-material-description { min-width: 0; min-height: 38px; align-content: center; color: var(--sand-muted); font-size: 13px; }
+.sand-app .sand-brush { display: flex; flex: 0 0 420px; align-items: center; gap: 14px; }
+.sand-app .sand-brush label { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; font-size: 13px; }
+.sand-app .sand-brush output { min-width: 44px; color: var(--sand-muted); font-variant-numeric: tabular-nums; }
+.sand-app input[type="range"] { display: block; width: 100%; min-width: 60px; height: 44px; margin: 0; cursor: pointer; accent-color: var(--sand-ink); }
+
+.sand-app .sand-footer { position: relative; display: grid; flex: 0 0 auto; min-height: 76px; grid-template-columns: 1fr auto; gap: 0 20px; padding-inline: 12px; }
+.sand-app .sand-field-meta { padding-top: 10px; color: var(--sand-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.sand-app .sand-field-meta strong { color: var(--sand-ink); font-weight: 600; }
+.sand-app .sand-help { min-width: 0; color: var(--sand-muted); font-size: 13px; }
+.sand-app .sand-help summary { width: max-content; min-height: 44px; align-content: center; color: var(--sand-ink); }
+.sand-app .sand-help p { max-width: 75ch; margin: 0 0 14px; line-height: 1.6; }
+.sand-app .sand-announcement { grid-column: 1 / -1; min-height: 20px; color: var(--sand-muted); font-size: 13px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sand-app button:hover:not(:disabled), .sand-app .lab-back:hover { background: var(--sand-raised); color: var(--sand-ink); }
+  .sand-app .sand-primary:hover:not(:disabled), .sand-app .sand-materials button[aria-pressed="true"]:hover { background: var(--sand-selection); color: var(--sand-selected-ink); text-decoration: underline; text-underline-offset: 3px; }
+  .sand-app summary:hover { color: var(--sand-ink); text-decoration: underline; }
+}
+
+@media (max-width: 1000px) {
+  .sand-app .sand-materials button { gap: 5px; padding-inline: 6px; font-size: 13px; }
+  .sand-app .sand-tool-detail { gap: 18px; }
+  .sand-app .sand-brush { flex-basis: 330px; }
+}
+@media (max-width: 740px) {
+  .sand-app { padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right)); }
+  .sand-app .lab-header { min-height: 58px; padding: 7px 8px; gap: 4px; }
+  .sand-app .sand-toolbar { min-height: 58px; gap: 8px; padding: 7px 8px; }
+  .sand-app .sand-scene-row { flex: 1; }
+  .sand-app select { width: 100%; font-size: 16px; }
+  .sand-app .sand-playback { gap: 2px; }
+  .sand-app .sand-playback button { width: 44px; padding: 0; }
+  .sand-app .sand-playback button span { display: none; }
+  .sand-app .sand-tools { padding: 8px; }
+  .sand-app .sand-materials { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+  .sand-app .sand-materials button { min-height: 48px; justify-content: center; gap: 4px; }
+  .sand-app .sand-material-icon { width: 20px; height: 20px; flex-basis: 20px; }
+  .sand-app .sand-tool-detail { flex-direction: column; align-items: stretch; gap: 0; }
+  .sand-app .sand-material-description { min-height: 18px; padding: 0 2px; line-height: 1.35; }
+  .sand-app .sand-brush { flex-basis: auto; gap: 12px; }
+  .sand-app .sand-brush label { gap: 8px; }
+  .sand-app .sand-stage { height: clamp(340px, calc(100dvh - 414px), 580px); }
+}
+@media (min-width: 741px) and (max-width: 880px) {
+  .sand-app .sand-toolbar { flex-wrap: wrap; min-height: 106px; padding-block: 7px; gap: 4px 8px; }
+  .sand-app .sand-scene-row { flex: 1 1 100%; }
+  .sand-app select { width: 360px; }
+  .sand-app .sand-playback { width: 100%; justify-content: flex-end; }
+  .sand-app .sand-stage { height: clamp(380px, calc(100dvh - 446px), 580px); }
+}
+@media (max-width: 440px) {
+  .sand-app .sand-tools-heading { min-height: 22px; margin-bottom: 2px; }
+  .sand-app .lab-header { gap: 4px; }
+  .sand-app .lab-identity h1 { font-size: 17px; }
+  .sand-app .portfolio-preferences { gap: 0; }
+  .sand-app .sand-toolbar { min-height: 0; flex-wrap: wrap; gap: 2px 4px; padding-block: 6px; }
+  .sand-app .sand-scene-row { flex-basis: 100%; }
+  .sand-app .sand-scene-row label { display: block; }
+  .sand-app .sand-playback { width: 100%; justify-content: space-between; }
+  .sand-app .sand-playback button { width: auto; padding-inline: 6px; gap: 5px; font-size: 12px; }
+  .sand-app .sand-playback button span { display: inline; }
+  .sand-app .sand-playback button svg { width: 16px; height: 16px; }
+  .sand-app .sand-stage { height: clamp(340px, calc(100dvh - 414px), 490px); }
+  .sand-app .sand-materials button { min-height: 48px; flex-direction: column; gap: 0; padding: 3px 2px; font-size: 13px; }
+}
+@media (max-width: 359px) {
+  .sand-app .sand-playback button:not(.sand-primary) { width: 44px; padding: 0; }
+  .sand-app .sand-playback button:not(.sand-primary) span { display: none; }
+}
+
+@media (min-width: 741px) {
+  .sand-app .sand-tools-heading { display: none; }
+}
+
+:root[data-appearance="light"] { color: #28282d; background: #f4f4f5; }
+:root[data-appearance="light"] .sand-app {
+  --sand-ground: #f4f4f5;
+  --sand-surface: #e4e5e8;
+  --sand-raised: #d0d2d7;
+  --sand-ink: #28282d;
+  --sand-muted: #50525b;
+  --sand-rule: #898c96;
+  --sand-selection: #34353c;
+  --sand-selected-ink: #fff;
+  color-scheme: light;
+}
+:root[data-appearance="light"] .sand-app .sand-material-icon {
+  --material-icon-ink: var(--material-light);
+  --material-icon-detail: var(--material-dark);
+  --material-icon-selected-ink: var(--material-dark);
+  --material-icon-selected-detail: var(--material-light);
+}

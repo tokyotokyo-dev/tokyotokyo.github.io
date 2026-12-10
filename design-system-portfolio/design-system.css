@@ -1,0 +1,18 @@
+:root {
+  --portfolio-ground: #141416;
+  --portfolio-surface: #202023;
+  --portfolio-text: #ededf0;
+  --portfolio-muted: #a7a7af;
+  --portfolio-control: #4b4b50;
+  --portfolio-line: #353538;
+  --portfolio-font: 'Manrope Variable', sans-serif;
+  --portfolio-touch: 44px;
+}
+:root[data-appearance="light"] {
+  --portfolio-ground: #f5f5f4;
+  --portfolio-surface: #e8e8e7;
+  --portfolio-text: #202023;
+  --portfolio-muted: #5d5d65;
+  --portfolio-control: #72727a;
+  --portfolio-line: #b8b8bf;
+}

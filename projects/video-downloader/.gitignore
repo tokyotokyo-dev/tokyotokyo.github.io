@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+.vs/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+downloads/
+data/
+*.sqlite3*
+*.lock
+*cookies*.txt
+cookies/
+legacy/

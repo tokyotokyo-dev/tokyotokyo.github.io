@@ -1,0 +1,57 @@
+.roblox-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.roblox-card { min-width: 0; }
+.roblox-avatar { aspect-ratio: 1; background: var(--portfolio-surface); }
+.roblox-avatar img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gallery-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 1px solid var(--portfolio-control); border-radius: 5px; background: var(--portfolio-surface); color: var(--portfolio-text); font: inherit; font-size: 14px; }
+.gallery-button:active { opacity: .75; }
+.gallery-button:disabled { cursor: not-allowed; opacity: .6; }
+.script-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 20px; text-decoration: underline; font-size: 14px; color: var(--portfolio-muted); }
+.script-workspace { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; }
+.script-game img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.script-game > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; text-decoration: underline; font-size: 14px; }
+.script-source { min-width: 0; }
+.script-source-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.script-source h2, .discord-community h2 { font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: -.02em; }
+.script-source pre { margin: 0; max-height: min(65svh, 640px); overflow: auto; padding: 24px; background: var(--portfolio-surface); color: var(--portfolio-text); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.8; user-select: text; tab-size: 4; scrollbar-color: var(--portfolio-muted) var(--portfolio-surface); }
+.script-source code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.script-note { margin: 0 0 16px; color: var(--portfolio-muted); font-size: 14px; line-height: 1.5; }
+.script-copy-status { min-height: 42px; margin-top: 12px; color: var(--portfolio-muted); font-size: 14px; line-height: 1.5; }
+.script-description { margin-top: 16px; }
+.script-description summary { width: fit-content; min-height: 44px; padding: 10px 0; cursor: pointer; font-size: 18px; font-weight: 600; line-height: 1.4; }
+.script-description-content { max-width: 75ch; margin-top: 16px; font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.script-description-content > section + section { margin-top: 28px; }
+.script-description h3 { margin: 0 0 10px; font-size: 16px; font-weight: 600; line-height: 1.5; }
+.script-description ul { margin: 0; padding-left: 20px; }
+.script-description li + li { margin-top: 6px; }
+.discord-community { margin-top: 56px; padding: 28px 0 12px; border-top: 1px solid var(--portfolio-control); display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 1fr); gap: 32px; }
+.discord-identity { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
+.discord-identity img { width: 64px; height: 64px; border-radius: 12px; flex-shrink: 0; }
+.discord-identity h2 { overflow-wrap: anywhere; }
+.discord-identity p { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--portfolio-muted); }
+.discord-invite { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; text-decoration: underline; font-size: 14px; }
+.discord-information { min-width: 0; min-height: 60px; }
+.discord-counts { margin: 0; display: flex; flex-wrap: wrap; gap: 20px 48px; font-variant-numeric: tabular-nums; }
+.discord-counts dt { font-size: 14px; color: var(--portfolio-muted); }
+.discord-counts dd { margin: 5px 0 0; font-size: 20px; font-weight: 600; }
+.discord-loading, .discord-error p { font-size: 14px; line-height: 1.5; color: var(--portfolio-muted); }
+.discord-error .gallery-button { margin-top: 12px; }
+@media (hover: hover) and (pointer: fine) {
+  .roblox-card .variant-figure:hover .roblox-avatar { outline: 2px solid var(--portfolio-text); outline-offset: 4px; }
+  .gallery-button:hover { border-color: var(--portfolio-text); }
+  .script-description summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .script-back:hover, .script-game > a:hover, .discord-invite:hover { color: var(--portfolio-text); text-decoration-thickness: 2px; }
+}
+@media (max-width: 900px) {
+  .roblox-grid { gap: 24px; }
+  .script-workspace { grid-template-columns: 180px minmax(0, 1fr); gap: 24px; }
+}
+@media (max-width: 620px) {
+  .roblox-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .roblox-avatar { max-width: 100%; }
+  .script-workspace { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .script-game img { width: 144px; }
+  .script-source pre { padding: 16px; font-size: 13px; }
+  .script-source h2, .discord-community h2 { font-size: 18px; }
+  .discord-community { margin-top: 40px; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .discord-counts { gap: 20px 32px; }
+}

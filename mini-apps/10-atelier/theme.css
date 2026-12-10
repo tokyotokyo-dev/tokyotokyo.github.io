@@ -1,0 +1,1190 @@
+/* ATELIER — charcoal, champagne, and a quiet two-column catalogue. */
+:root[data-style="atelier"] {
+  --ground: #0d0d0c;
+  --surface: #171715;
+  --raised: #272621;
+  --ink: #f2eee5;
+  --muted: #bbb5aa;
+  --faint: #a19a8e;
+  --line: rgba(225, 207, 170, .17);
+  --glass-fill: rgba(232, 217, 190, .045);
+  --glass-edge: rgba(227, 211, 183, .23);
+  --glass-nav-fill: rgba(34, 33, 29, .9);
+  --glass-nav-edge: rgba(217, 199, 165, .3);
+  --glass-lens-fill: rgba(214, 193, 157, .15);
+  --glass-lens-shadow: inset 0 0 0 1px rgba(223, 205, 173, .3), inset 0 1px 0 rgba(255, 246, 228, .08);
+  --accent: #cfb991;
+  --purple: #ded5c5;
+  --danger: #e6afa5;
+  --action-ink: #201b13;
+  --control-radius: 6px;
+  --card-radius: 8px;
+  --dock-radius: 26px;
+  --brand-font: 'Cinzel Variable', Georgia, serif;
+  --brand-weight: 500;
+  --gap: 28px;
+  --radius: var(--card-radius);
+  color: var(--ink);
+  background: var(--ground);
+  font-family: 'Manrope Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+
+:root[data-style="atelier"] body {
+  color: var(--ink);
+  background: var(--ground);
+}
+
+:root[data-style="atelier"] .store-backdrop,
+:root[data-style="atelier"] .brand-snake-icon {
+  display: none;
+}
+
+:root[data-style="atelier"] ::selection {
+  color: var(--action-ink);
+  background: var(--accent);
+}
+
+:root[data-style="atelier"] ::-webkit-scrollbar-thumb {
+  background: var(--faint);
+}
+
+:root[data-style="atelier"] :focus-visible {
+  outline-color: var(--accent);
+}
+
+:root[data-style="atelier"] .app-shell {
+  --shell-gutter: 40px;
+  margin-left: max(var(--shell-gutter), env(safe-area-inset-left, 0px), var(--app-safe-left, 0px), calc((100% - 1040px) / 2));
+  margin-right: max(var(--shell-gutter), env(safe-area-inset-right, 0px), var(--app-safe-right, 0px), calc((100% - 1040px) / 2));
+  padding-bottom: calc(132px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+}
+
+:root[data-style="atelier"][data-telegram-desktop-fullscreen] .app-shell {
+  margin-left: max(var(--shell-gutter), env(safe-area-inset-left, 0px), var(--app-safe-left, 0px), calc((100% - 1040px) / 2));
+  margin-right: max(var(--shell-gutter), env(safe-area-inset-right, 0px), var(--app-safe-right, 0px), calc((100% - 1040px) / 2));
+}
+
+:root[data-style="atelier"] .app-header {
+  height: 84px;
+  grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr);
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+:root[data-style="atelier"] .brand {
+  max-width: min(420px, calc(100vw - 160px));
+  min-height: 44px;
+  display: grid;
+  align-items: center;
+}
+
+:root[data-style="atelier"] .brand-name {
+  font-family: var(--brand-font);
+  font-weight: var(--brand-weight);
+  font-size: clamp(23px, 2.5vw, 31px);
+  line-height: 1.25;
+  letter-spacing: .065em;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  background: none;
+}
+
+:root[data-style="atelier"] .glass {
+  background: var(--glass-fill);
+  border-color: var(--glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 228, .035);
+  -webkit-backdrop-filter: blur(18px) saturate(1.05);
+  backdrop-filter: blur(18px) saturate(1.05);
+}
+
+:root[data-style="atelier"] .glass-navigation {
+  background: var(--glass-nav-fill);
+  border-color: var(--glass-nav-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(1.05);
+  backdrop-filter: blur(24px) saturate(1.05);
+}
+
+:root[data-style="atelier"] .delivery-shortcut {
+  min-height: 44px;
+  padding-inline: 13px;
+  border-radius: var(--control-radius);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+:root[data-style="atelier"] .icon-button {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--control-radius);
+  color: var(--ink);
+}
+
+:root[data-style="atelier"] .catalog-top {
+  margin: 14px 0 18px;
+  gap: 12px;
+}
+
+:root[data-style="atelier"] .section-title {
+  gap: 12px;
+}
+
+:root[data-style="atelier"] .section-title :is(h1, h2),
+:root[data-style="atelier"] .account-page-header h1 {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -.025em;
+}
+
+:root[data-style="atelier"] .product-count {
+  font-size: 12px;
+}
+
+:root[data-style="atelier"] .text-link {
+  min-height: 44px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+:root[data-style="atelier"] .categories {
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 4px;
+  gap: 4px;
+  border-radius: var(--card-radius);
+}
+
+:root[data-style="atelier"] .categories button {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding-inline: 22px;
+  border-radius: var(--control-radius);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+:root[data-style="atelier"] .categories button.active {
+  color: var(--ink);
+  background: var(--glass-lens-fill);
+  box-shadow: var(--glass-lens-shadow);
+}
+
+:root[data-style="atelier"] .catalog-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 214px;
+  gap: 10px;
+  margin: 18px 0 16px;
+}
+
+:root[data-style="atelier"] :is(.search-field, .filter-button, .sort-trigger) {
+  height: 48px;
+  min-height: 48px;
+  border-radius: var(--control-radius);
+  font-size: 13px;
+}
+
+:root[data-style="atelier"] .search-field {
+  gap: 10px;
+  padding-inline: 14px;
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-style="atelier"] .search-field input {
+  font-size: 16px;
+}
+
+:root[data-style="atelier"] .search-field input::placeholder {
+  color: var(--faint);
+}
+
+:root[data-style="atelier"] .search-field:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:root[data-style="atelier"] .search-field button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+}
+
+:root[data-style="atelier"] .filter-button {
+  background: var(--surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-style="atelier"] .sort-control {
+  min-width: 0;
+}
+
+:root[data-style="atelier"] .sort-trigger {
+  color: var(--muted);
+}
+
+:root[data-style="atelier"] .sort-menu {
+  padding: 6px;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .32);
+}
+
+:root[data-style="atelier"] .sort-menu > button {
+  border-radius: var(--control-radius);
+}
+
+:root[data-style="atelier"] .catalog-terms {
+  margin: 0 0 22px;
+}
+
+:root[data-style="atelier"] .purchase-terms {
+  gap: 8px 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* At 1440: 2 × 506 + 28 = 1040. At 390: 2 × 172 + 14 = 358. */
+:root[data-style="atelier"] .product-grid,
+:root[data-style="atelier"][data-telegram-desktop-fullscreen] .product-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gap);
+  row-gap: 32px;
+}
+
+:root[data-style="atelier"] .product-photo,
+:root[data-style="atelier"] .catalog-skeleton > div {
+  aspect-ratio: 5 / 4;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+:root[data-style="atelier"] .product-placeholder,
+:root[data-style="atelier"] .product-grid .product-card .product-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+:root[data-style="atelier"] .product-placeholder > svg {
+  color: var(--faint);
+  opacity: 1;
+}
+
+:root[data-style="atelier"] .favorite-button {
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  background: var(--glass-nav-fill);
+  border-color: var(--glass-edge);
+}
+
+:root[data-style="atelier"] .favorite-button.is-favorite {
+  color: var(--action-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+:root[data-style="atelier"] .product-tag {
+  top: 14px;
+  left: 14px;
+  max-width: calc(100% - 80px);
+  padding: 5px 9px;
+  border-radius: var(--control-radius);
+  color: var(--action-ink);
+  background: var(--accent);
+  font-size: 11px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+:root[data-style="atelier"] .tag-sale {
+  color: var(--action-ink);
+  background: var(--purple);
+}
+
+:root[data-style="atelier"] .photo-sizes {
+  border-radius: var(--control-radius);
+  background: var(--glass-nav-fill);
+  color: var(--ink);
+}
+
+:root[data-style="atelier"] .product-info {
+  padding: 14px 2px 0;
+}
+
+:root[data-style="atelier"] .product-heading {
+  align-items: center;
+  gap: 12px;
+}
+
+:root[data-style="atelier"] .product-name {
+  min-height: 44px;
+  font-size: 16px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+:root[data-style="atelier"] .product-info > p {
+  min-height: 0;
+  margin-top: 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+:root[data-style="atelier"] .product-bottom {
+  gap: 10px;
+  margin-top: 10px;
+}
+
+:root[data-style="atelier"] .price-group {
+  min-width: 0;
+  gap: 3px 12px;
+}
+
+:root[data-style="atelier"] .price-group strong {
+  font-size: 18px;
+  font-weight: 550;
+}
+
+:root[data-style="atelier"] .price-group del {
+  font-size: 12px;
+}
+
+:root[data-style="atelier"] .add-button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-color: var(--glass-edge);
+  border-radius: var(--control-radius);
+  color: var(--accent);
+}
+
+:root[data-style="atelier"] .dock-wrap {
+  left: max(20px, env(safe-area-inset-left, 0px), var(--app-safe-left, 0px), calc((100% - 452px) / 2));
+  right: max(20px, env(safe-area-inset-right, 0px), var(--app-safe-right, 0px), calc((100% - 452px) / 2));
+}
+
+:root[data-style="atelier"] .bottom-dock {
+  height: 76px;
+  border-radius: var(--dock-radius);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 246, 228, .06);
+}
+
+:root[data-style="atelier"] .dock-lens {
+  border-radius: 20px;
+  background: var(--glass-lens-fill);
+  box-shadow: var(--glass-lens-shadow);
+}
+
+:root[data-style="atelier"] .bottom-dock > button {
+  min-width: 0;
+  border-radius: 20px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  gap: 6px;
+}
+
+:root[data-style="atelier"] .bottom-dock > button.active {
+  color: var(--ink);
+}
+
+:root[data-style="atelier"] .dock-label-chat {
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: normal;
+}
+
+:root[data-style="atelier"] .dock-badge {
+  color: var(--action-ink);
+  background: var(--accent);
+}
+
+:root[data-style="atelier"] .toast {
+  bottom: calc(116px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+  background: var(--raised);
+  border-radius: var(--card-radius);
+  font-size: 12px;
+}
+
+:root[data-style="atelier"] .toast button {
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+:root[data-style="atelier"] .primary-button,
+:root[data-style="atelier"] .account-page .account-primary-button {
+  min-height: 48px;
+  border-radius: var(--control-radius);
+  background: var(--accent);
+  color: var(--action-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:root[data-style="atelier"] :is(.cart-code-apply, .order-status-action, .checkout-back, .discount-code-controls button) {
+  border-radius: var(--control-radius);
+}
+
+:root[data-style="atelier"] .page-top {
+  margin-top: 24px;
+  min-height: 0;
+}
+
+:root[data-style="atelier"] .empty-state {
+  padding: 44px 16px 52px;
+}
+
+:root[data-style="atelier"] .empty-icon {
+  color: var(--faint);
+  margin-bottom: 20px;
+}
+
+:root[data-style="atelier"] .empty-state h2 {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+:root[data-style="atelier"] .empty-state p {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+:root[data-style="atelier"] .empty-state > .primary-button {
+  margin-top: 24px;
+}
+
+:root[data-style="atelier"] .cart-layout {
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 32px;
+  margin-top: 26px;
+}
+
+:root[data-style="atelier"] .cart-item {
+  gap: 18px;
+}
+
+:root[data-style="atelier"] .cart-photo {
+  width: 112px;
+  height: 144px;
+  border-radius: var(--card-radius);
+}
+
+:root[data-style="atelier"] .cart-item-content .product-name {
+  min-height: 0;
+  font-size: 15px;
+}
+
+:root[data-style="atelier"] .cart-item-content > p {
+  font-size: 12px;
+}
+
+:root[data-style="atelier"] .cart-item-content > strong {
+  font-size: 16px;
+  font-weight: 550;
+}
+
+:root[data-style="atelier"] .quantity-control {
+  width: 132px;
+  height: 44px;
+  border-radius: var(--control-radius);
+}
+
+:root[data-style="atelier"] .quantity-control > button {
+  width: 44px;
+  height: 42px;
+}
+
+:root[data-style="atelier"] .quantity-control > span {
+  font-size: 12px;
+}
+
+:root[data-style="atelier"] .cart-summary {
+  padding: 24px;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-style="atelier"] .cart-summary > div {
+  font-size: 13px;
+}
+
+:root[data-style="atelier"] .cart-summary > .cart-total {
+  align-items: baseline;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+
+:root[data-style="atelier"] .cart-summary > .cart-total > strong:last-child {
+  font-size: 20px;
+  font-weight: 550;
+}
+
+:root[data-style="atelier"] .cart-summary > .primary-button {
+  font-size: 13px;
+}
+
+:root[data-style="atelier"] .sheet {
+  width: min(540px, calc(100vw - 48px));
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+:root[data-style="atelier"] .sheet-wide {
+  width: min(960px, calc(100vw - 64px));
+}
+
+:root[data-style="atelier"] .sheet::backdrop {
+  background: rgba(8, 8, 7, .76);
+}
+
+:root[data-style="atelier"] .sheet-top {
+  padding: 16px max(24px, var(--sheet-safe-right, 0px)) 16px max(24px, var(--sheet-safe-left, 0px));
+  color: var(--muted);
+  background: var(--glass-nav-fill);
+  font-size: 12px;
+}
+
+:root[data-style="atelier"] .product-detail {
+  gap: 28px;
+}
+
+:root[data-style="atelier"] .detail-photo {
+  border-radius: var(--card-radius);
+  aspect-ratio: 3 / 4;
+}
+
+:root[data-style="atelier"] .detail-content h2 {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+:root[data-style="atelier"] .detail-content > .muted {
+  font-size: 13px;
+}
+
+:root[data-style="atelier"] .detail-price strong {
+  font-size: 25px;
+}
+
+:root[data-style="atelier"] .choice-group {
+  margin-top: 22px;
+}
+
+:root[data-style="atelier"] .choice-group legend {
+  min-height: 44px;
+  margin-bottom: 8px;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+:root[data-style="atelier"] .size-options > button {
+  min-height: 46px;
+  border-radius: var(--control-radius);
+  border-color: var(--glass-edge);
+  font-size: 13px;
+}
+
+:root[data-style="atelier"] .size-options > button.selected {
+  color: var(--action-ink);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+:root[data-style="atelier"] .size-options > button:disabled {
+  color: var(--faint);
+  border-color: var(--line);
+}
+
+:root[data-style="atelier"] .size-guide {
+  border-radius: var(--control-radius);
+  background: var(--raised);
+  font-size: 12px;
+}
+
+:root[data-style="atelier"] .detail-add {
+  min-height: 50px;
+  font-size: 13px;
+}
+
+:root[data-style="atelier"] .detail-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+:root[data-style="atelier"] .product-accordion summary {
+  min-height: 52px;
+  font-size: 13px;
+}
+
+:root[data-style="atelier"] .product-accordion > p {
+  font-size: 13px;
+}
+
+:root[data-style="atelier"] .gallery-counter {
+  border-radius: var(--control-radius);
+  background: var(--glass-nav-fill);
+}
+
+:root[data-style="atelier"] .gallery-thumbnail {
+  border-radius: var(--control-radius);
+}
+
+:root[data-style="atelier"] :is(.info-content, .filters-content) h2,
+:root[data-style="atelier"] .checkout-content h2 {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+:root[data-style="atelier"] .checkout-card {
+  border-radius: var(--card-radius);
+  background: var(--raised);
+}
+
+:root[data-style="atelier"] :is(.checkout-field input, .checkout-field textarea, .discount-code-controls input, .referral-link-field, .form-select) {
+  border-radius: var(--control-radius);
+  background: var(--surface);
+  font-size: 16px;
+}
+
+:root[data-style="atelier"] .checkout-methods > label {
+  border-radius: var(--card-radius);
+}
+
+:root[data-style="atelier"] .checkout-methods > label.selected {
+  border-color: var(--accent);
+  background: var(--glass-fill);
+}
+
+:root[data-style="atelier"] .checkout-contact-methods > div,
+:root[data-style="atelier"] .checkout-contact-methods span {
+  border-radius: var(--control-radius);
+}
+
+:root[data-style="atelier"] .checkout-contact-methods input:checked + span {
+  color: var(--action-ink);
+  background: var(--accent);
+}
+
+:root[data-style="atelier"] .account-page {
+  margin-top: 24px;
+}
+
+:root[data-style="atelier"] .account-panel {
+  background: var(--surface);
+  border-color: var(--line);
+  border-radius: var(--card-radius);
+  box-shadow: none;
+}
+
+:root[data-style="atelier"] .account-profile-overview {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 28px;
+}
+
+:root[data-style="atelier"] :is(.account-benefits, .account-level) {
+  padding: 24px;
+}
+
+:root[data-style="atelier"] .account-profile-body {
+  gap: 28px;
+}
+
+:root[data-style="atelier"] .account-benefit-stats {
+  margin-block: 22px;
+}
+
+:root[data-style="atelier"] .account-benefit-stats dd {
+  font-size: 28px;
+}
+
+:root[data-style="atelier"] .account-purchase-total dd {
+  font-size: 26px;
+}
+
+:root[data-style="atelier"] .account-service-note {
+  color: var(--ink);
+  border-color: var(--line);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+:root[data-style="atelier"] .account-page .account-secondary-link,
+:root[data-style="atelier"] .account-page .account-admin-link {
+  color: var(--muted);
+}
+
+:root[data-style="atelier"] .account-page .account-primary-button:disabled {
+  background: var(--raised);
+  color: var(--muted);
+}
+
+:root[data-style="atelier"] .account-disclosure summary {
+  min-height: 60px;
+}
+
+:root[data-style="atelier"] .account-profile-features summary {
+  min-height: 72px;
+}
+
+:root[data-style="atelier"] .referral-content {
+  padding: 8px 0 20px;
+}
+
+:root[data-style="atelier"] .distributor-disclosure > .discount-code-form {
+  padding-inline: 0;
+}
+
+:root[data-style="atelier"] .store-chat {
+  max-width: 820px;
+}
+
+:root[data-style="atelier"] .store-support-contact {
+  min-height: 52px;
+  padding: 12px 16px;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+
+:root[data-style="atelier"] .store-support-contact strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+:root[data-style="atelier"] .store-chat-faq {
+  max-width: none;
+  padding-top: 12px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-style="atelier"] .primary-button:hover,
+  :root[data-style="atelier"] .account-page .account-primary-button:not(:disabled):hover {
+    background: var(--ink);
+    color: var(--action-ink);
+  }
+
+  :root[data-style="atelier"] :is(.icon-button, .delivery-shortcut, .sort-trigger, .filter-button):hover {
+    background: var(--raised);
+  }
+
+  :root[data-style="atelier"] .favorite-button:hover {
+    background: var(--raised);
+    transform: none;
+  }
+
+  :root[data-style="atelier"] .favorite-button.is-favorite:hover {
+    background: var(--ink);
+    color: var(--action-ink);
+  }
+
+  :root[data-style="atelier"] .product-card:hover .photo-button img {
+    transform: scale(1.02);
+  }
+
+  :root[data-style="atelier"] .add-button:hover {
+    background: var(--accent);
+    color: var(--action-ink);
+    border-color: var(--accent);
+  }
+
+  :root[data-style="atelier"] :is(.cart-code-apply, .order-status-action):not(:disabled):hover {
+    background: var(--raised);
+    border-color: var(--accent);
+  }
+}
+
+@media (max-width: 900px) {
+  :root[data-style="atelier"] .app-shell {
+    --shell-gutter: 24px;
+  }
+
+  :root[data-style="atelier"] .product-photo,
+  :root[data-style="atelier"] .catalog-skeleton > div {
+    aspect-ratio: 4 / 5;
+  }
+
+  :root[data-style="atelier"] .cart-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  :root[data-style="atelier"] .cart-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 820px) {
+  :root[data-style="atelier"] .account-profile-overview,
+  :root[data-style="atelier"] .account-profile-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  :root[data-style="atelier"] {
+    --gap: 14px;
+  }
+
+  :root[data-style="atelier"] .app-shell {
+    --shell-gutter: 16px;
+    padding-bottom: calc(124px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+  }
+
+  :root[data-style="atelier"] .app-header {
+    height: 76px;
+    gap: 10px;
+    margin-bottom: 0;
+  }
+
+  :root[data-style="atelier"] .brand-name {
+    font-size: clamp(18px, 5.2vw, 25px);
+    letter-spacing: .045em;
+  }
+
+  :root[data-style="atelier"] .header-actions .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  :root[data-style="atelier"] .catalog-top {
+    margin: 12px 0 16px;
+    align-items: center;
+  }
+
+  :root[data-style="atelier"] .section-title {
+    gap: 8px;
+  }
+
+  :root[data-style="atelier"] .section-title :is(h1, h2),
+  :root[data-style="atelier"] .account-page-header h1 {
+    font-size: 24px;
+  }
+
+  :root[data-style="atelier"] .categories {
+    margin-inline: auto;
+    width: max-content;
+  }
+
+  :root[data-style="atelier"] .categories button {
+    padding-inline: 15px;
+    font-size: 12px;
+  }
+
+  :root[data-style="atelier"] .catalog-toolbar {
+    grid-template-columns: minmax(0, 1fr) 48px;
+    gap: 8px;
+    margin: 14px 0 16px;
+  }
+
+  :root[data-style="atelier"] .filter-button {
+    width: 48px;
+  }
+
+  :root[data-style="atelier"] .sort-control {
+    grid-column: 1 / -1;
+  }
+
+  :root[data-style="atelier"] .sort-trigger {
+    width: 214px;
+    min-height: 44px;
+    height: 44px;
+  }
+
+  :root[data-style="atelier"] .catalog-terms {
+    margin-bottom: 18px;
+    font-size: 12px;
+  }
+
+  :root[data-style="atelier"] .product-grid {
+    row-gap: 26px;
+  }
+
+  :root[data-style="atelier"] .product-photo,
+  :root[data-style="atelier"] .catalog-skeleton > div {
+    aspect-ratio: 3 / 4;
+  }
+
+  :root[data-style="atelier"] .favorite-button {
+    width: 44px;
+    height: 44px;
+    top: 8px;
+    right: 8px;
+  }
+
+  :root[data-style="atelier"] .product-tag {
+    top: 10px;
+    left: 8px;
+    max-width: calc(100% - 68px);
+    padding: 4px 6px;
+  }
+
+  :root[data-style="atelier"] .product-info {
+    padding: 10px 0 0;
+  }
+
+  :root[data-style="atelier"] .product-heading {
+    align-items: start;
+    gap: 6px;
+  }
+
+  :root[data-style="atelier"] .product-name {
+    font-size: 14px;
+  }
+
+  :root[data-style="atelier"] .color-dots {
+    margin-top: 8px;
+  }
+
+  :root[data-style="atelier"] .product-info > p {
+    min-height: 0;
+    font-size: 12px;
+  }
+
+  :root[data-style="atelier"] .product-bottom {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  :root[data-style="atelier"] .price-group {
+    gap: 2px 6px;
+  }
+
+  :root[data-style="atelier"] .price-group strong {
+    font-size: 16px;
+  }
+
+  :root[data-style="atelier"] .price-group del {
+    font-size: 11px;
+  }
+
+  :root[data-style="atelier"] .dock-wrap {
+    left: max(12px, env(safe-area-inset-left, 0px), var(--app-safe-left, 0px), calc((100% - 420px) / 2));
+    right: max(12px, env(safe-area-inset-right, 0px), var(--app-safe-right, 0px), calc((100% - 420px) / 2));
+    bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+  }
+
+  :root[data-style="atelier"] .bottom-dock {
+    height: 74px;
+  }
+
+  :root[data-style="atelier"] .bottom-dock > button {
+    font-size: 11px;
+    gap: 5px;
+  }
+
+  :root[data-style="atelier"] .dock-label-chat {
+    font-size: 11px;
+    line-height: 1.05;
+    letter-spacing: -.01em;
+  }
+
+  :root[data-style="atelier"] .sheet,
+  :root[data-style="atelier"] .sheet-wide {
+    width: 100%;
+    border-radius: 12px 12px 0 0;
+  }
+
+  :root[data-style="atelier"] .sheet-top {
+    padding: 20px max(18px, var(--sheet-safe-right, 0px)) 12px max(18px, var(--sheet-safe-left, 0px));
+  }
+
+  :root[data-style="atelier"] .product-detail {
+    gap: 20px;
+    padding-inline: max(18px, var(--sheet-safe-left, 0px)) max(18px, var(--sheet-safe-right, 0px));
+  }
+
+  :root[data-style="atelier"] .detail-photo {
+    aspect-ratio: 5 / 4;
+  }
+
+  :root[data-style="atelier"] .detail-content h2 {
+    font-size: 24px;
+  }
+
+  :root[data-style="atelier"] .detail-price strong {
+    font-size: 24px;
+  }
+
+  :root[data-style="atelier"] .choice-group legend {
+    font-size: 13px;
+  }
+
+  :root[data-style="atelier"] :is(.info-content, .filters-content) {
+    padding-inline: max(20px, var(--sheet-safe-left, 0px)) max(20px, var(--sheet-safe-right, 0px));
+  }
+
+  :root[data-style="atelier"] :is(.info-content, .filters-content) h2,
+  :root[data-style="atelier"] .checkout-content h2 {
+    font-size: 24px;
+  }
+
+  :root[data-style="atelier"] .cart-layout {
+    margin-top: 24px;
+  }
+
+  :root[data-style="atelier"] .cart-item {
+    gap: 12px;
+  }
+
+  :root[data-style="atelier"] .cart-photo {
+    width: 80px;
+    height: 108px;
+  }
+
+  :root[data-style="atelier"] .cart-item-content .product-name {
+    font-size: 14px;
+  }
+
+  :root[data-style="atelier"] .cart-summary {
+    padding: 20px;
+  }
+
+  :root[data-style="atelier"] .account-page-header {
+    margin-bottom: 22px;
+  }
+
+  :root[data-style="atelier"] :is(.account-benefits, .account-level) {
+    padding: 20px;
+  }
+
+  :root[data-style="atelier"] .account-orders {
+    padding: 20px 20px 12px;
+  }
+
+  :root[data-style="atelier"] .empty-state {
+    padding: 36px 8px 44px;
+  }
+
+  :root[data-style="atelier"] .empty-state h2 {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  :root[data-style="atelier"] .delivery-shortcut {
+    width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass-fill);
+    box-shadow: none;
+  }
+
+  :root[data-style="atelier"] .delivery-shortcut > span,
+  :root[data-style="atelier"] .delivery-shortcut > svg:last-child {
+    display: none;
+  }
+
+  :root[data-style="atelier"] .delivery-shortcut > svg:first-child {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@media (max-width: 370px) {
+  :root[data-style="atelier"] .app-shell {
+    --shell-gutter: 14px;
+  }
+
+  :root[data-style="atelier"] {
+    --gap: 12px;
+  }
+
+  :root[data-style="atelier"] .categories {
+    gap: 2px;
+  }
+
+  :root[data-style="atelier"] .categories button {
+    padding-inline: 12px;
+  }
+
+  :root[data-style="atelier"] .section-title {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  :root[data-style="atelier"] .price-group strong {
+    font-size: 15px;
+  }
+
+  :root[data-style="atelier"] .checkout-progress {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+
+  :root[data-style="atelier"] .account-panel-heading {
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-style="atelier"] .glass,
+  :root[data-style="atelier"] .glass-navigation,
+  :root[data-style="atelier"] .sheet-top {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root[data-style="atelier"] .categories button.active,
+  :root[data-style="atelier"] .dock-lens,
+  :root[data-style="atelier"] .sort-menu > button[aria-checked="true"] {
+    background: var(--raised);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  :root[data-style="atelier"] .favorite-button.is-favorite {
+    background: var(--accent);
+    color: var(--action-ink);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root[data-style="atelier"] {
+    --muted: #ddd6c9;
+    --faint: #bfb6a5;
+    --line: rgba(225, 207, 170, .45);
+    --glass-edge: rgba(227, 211, 183, .55);
+  }
+}
+
+@supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  :root[data-style="atelier"] .glass,
+  :root[data-style="atelier"] .glass-navigation {
+    background: var(--surface);
+  }
+
+  :root[data-style="atelier"] .favorite-button.is-favorite {
+    background: var(--accent);
+  }
+}

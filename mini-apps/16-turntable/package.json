@@ -1,0 +1,12 @@
+{
+  "name": "turntable-mini-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/portfolio.mjs dev --app turntable",
+    "build": "node ../../scripts/portfolio.mjs build --app turntable",
+    "preview": "node ../../scripts/portfolio.mjs preview --app turntable",
+    "check": "node .qa/check.mjs"
+  }
+}

@@ -1,0 +1,37 @@
+/* Foundation only; the independent apps supply their own visual language. */
+@import '@fontsource-variable/manrope';
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; min-width: 320px; font-family: 'Manrope Variable', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; }
+button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; color: inherit; user-select: none; }
+button:disabled, input:disabled, select:disabled { cursor: not-allowed; }
+a[href], summary, select, label[for], input[type="checkbox"], input[type="radio"] { cursor: pointer; }
+a { color: inherit; text-underline-offset: 4px; }
+img { display: block; max-width: 100%; }
+svg { flex-shrink: 0; }
+button:active:not(:disabled) { transform: scale(.98); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+h1, h2, h3, p { margin: 0; }
+[data-preview-name] { overflow-wrap: anywhere; }
+@media (pointer: coarse) { input, select, textarea { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.lab-header { display: flex; align-items: center; gap: 8px; padding: 8px 0; min-width: 0; }
+.lab-back { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; text-decoration: none; border-radius: 3px; background: transparent; }
+.lab-identity { min-width: 0; flex: 1; }
+.lab-identity > span { display: block; font-size: 12px; line-height: 1.5; opacity: .7; }
+.lab-identity h1 { font-size: 18px; font-weight: 650; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.lab-header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+canvas { display: block; max-width: 100%; }
+input[type="range"] { min-width: 0; max-width: 100%; accent-color: var(--accent, currentColor); }
+button, a, input, select, textarea { outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .lab-back:hover { background: color-mix(in srgb, currentColor 10%, transparent); } }
+@media (max-width: 600px) {
+  .lab-header { flex-wrap: wrap; }
+  .lab-header .lab-back { width: 44px; flex-basis: 44px; }
+  .lab-header .lab-identity { flex: 1 1 calc(100% - 160px); }
+  .lab-header .portfolio-preferences { order: 2; margin-left: auto; }
+  .lab-header .lab-header-actions { order: 3; flex: 1 1 100%; justify-content: flex-end; }
+  .lab-header .lab-header-actions:empty { display: none; }
+}

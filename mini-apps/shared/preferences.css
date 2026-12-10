@@ -1,0 +1,16 @@
+.portfolio-preferences { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.portfolio-skip-link { position: fixed; z-index: 100; left: 16px; top: 8px; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.portfolio-skip-link:focus { width: auto; height: auto; min-height: 44px; display: flex; align-items: center; padding: 0 16px; clip-path: none; color: var(--portfolio-ground); background: var(--portfolio-text); text-decoration: underline; outline: 2px solid var(--portfolio-text); outline-offset: 3px; }
+:root .portfolio-preferences button {
+  display: inline-grid; place-items: center; flex: 0 0 44px;
+  width: 44px; min-width: 44px; height: 44px; min-height: 44px;
+   padding: 0; border: 0; border-radius: 3px;
+  background: transparent; color: inherit; cursor: pointer;
+  font-size: 13px; line-height: 1; font-weight: 650;
+}
+:root .portfolio-preferences button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+:root .portfolio-preferences button:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) {
+  :root .portfolio-preferences button:hover { background: color-mix(in srgb, currentColor 12%, transparent); color: inherit; }
+}
+@media (prefers-reduced-motion: reduce) { :root .portfolio-preferences button:active { transform: none; } }

@@ -1,0 +1,50 @@
+<svg width="256" height="320" viewBox="0 0 256 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="eye-aura"><stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/><stop offset="38%" stop-color="#F2A0FF" stop-opacity="1"/><stop offset="72%" stop-color="#C51EFF" stop-opacity="1"/><stop offset="100%" stop-color="#8A29D0" stop-opacity="0"/></radialGradient>
+</defs>
+<style>
+.eye-glow{opacity:.72;animation:cobra-eye-aura 5.6s ease-in-out infinite}
+.eye-light{opacity:0;animation:cobra-eye-flash 5.6s ease-in-out infinite}
+@keyframes cobra-eye-aura{0%,78%,100%{opacity:.72}82%{opacity:.95}88%{opacity:1}94%{opacity:.98}98%{opacity:.82}}
+@keyframes cobra-eye-flash{0%,78%,100%{opacity:0}82%{opacity:.85}88%{opacity:1}94%{opacity:.95}98%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.eye-glow{animation:none;opacity:.72}.eye-light{animation:none;opacity:.72}}
+</style>
+<g id="brand-cobra-mark">
+<g id="body">
+<path d="M105 166C104 191 151 198 155 215C159 229 117 230 99 247C82 264 94 288 118 296C139 303 165 297 180 283C159 287 132 284 129 273C125 261 170 257 184 239C202 215 184 193 153 177L149 166H105Z" fill="#36D927" stroke-width="7" stroke-linejoin="round" stroke="#09080C"/>
+<path d="M169 210C183 236 132 242 116 258" stroke-width="9" stroke-linecap="round" stroke="#8A29D0"/>
+</g>
+<g id="hood">
+<path d="M128 33C96 23 60 39 40 66C21 92 16 125 27 151C39 181 68 199 96 188L128 172L160 188C188 199 217 181 229 151C240 125 235 92 216 66C196 39 160 23 128 33Z" fill="#36D927" stroke-width="7" stroke-linejoin="round" stroke="#09080C"/>
+<path d="M78 62C47 81 37 114 49 142C57 160 71 170 87 170L99 151C76 139 67 115 78 62Z" fill="#8A29D0" stroke-width="5" stroke-linejoin="round" stroke="#09080C"/>
+<path d="M178 62C209 81 219 114 207 142C199 160 185 170 169 170L157 151C180 139 189 115 178 62Z" fill="#8A29D0" stroke-width="5" stroke-linejoin="round" stroke="#09080C"/>
+</g>
+<g id="head">
+<path d="M128 27L157 36L178 66L173 111L153 144L128 162L103 144L83 111L78 66L99 36L128 27Z" fill="#36D927" stroke-width="7" stroke-linejoin="round" stroke="#09080C"/>
+<path d="M107 43L128 36L149 43L128 69L107 43Z" fill="#8A29D0"/>
+<g id="eyes">
+<ellipse class="eye-glow" cx="104" cy="91" rx="74" ry="64" fill="url(#eye-aura)"/>
+<ellipse class="eye-glow" cx="152" cy="91" rx="74" ry="64" fill="url(#eye-aura)"/>
+<path d="M89 77L119 87L116 105L99 101L89 77Z" fill="#8A29D0" stroke-width="5" stroke-linejoin="round" stroke="#09080C"/>
+<path d="M167 77L137 87L140 105L157 101L167 77Z" fill="#8A29D0" stroke-width="5" stroke-linejoin="round" stroke="#09080C"/>
+<path class="eye-light" d="M89 77L119 87L116 105L99 101L89 77Z" fill="#F7E8FF" stroke-width="5" stroke-linejoin="round" stroke="#09080C"/>
+<path class="eye-light" d="M167 77L137 87L140 105L157 101L167 77Z" fill="#F7E8FF" stroke-width="5" stroke-linejoin="round" stroke="#09080C"/>
+<path d="M104 84L109 87V100L105 99L104 84Z" fill="#09080C"/>
+<path d="M152 84L147 87V100L151 99L152 84Z" fill="#09080C"/>
+</g>
+<g id="nostrils">
+<path d="M114 114L120 117L119 123L113 120L114 114Z" fill="#09080C"/>
+<path d="M142 114L136 117L137 123L143 120L142 114Z" fill="#09080C"/>
+</g>
+<path d="M104 132L128 138L152 132L141 152L128 159L115 152L104 132Z" fill="#09080C" stroke-width="4" stroke-linejoin="round" stroke="#09080C"/>
+<g id="fangs">
+<path d="M109 135L117 137L116 148L109 135Z" fill="#36D927"/>
+<path d="M147 135L139 137L140 148L147 135Z" fill="#36D927"/>
+</g>
+</g>
+<g id="forked-tongue">
+<path d="M128 151V179M128 179L117 191M128 179L139 191" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke="#09080C"/>
+<path d="M128 151V179M128 179L117 191M128 179L139 191" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#8A29D0"/>
+</g>
+</g>
+</svg>

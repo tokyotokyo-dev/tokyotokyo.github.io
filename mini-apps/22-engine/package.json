@@ -1,0 +1,9 @@
+{
+  "name": "engine-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/portfolio.mjs dev --app engine",
+    "build": "node ../../scripts/portfolio.mjs build --app engine"
+  }
+}

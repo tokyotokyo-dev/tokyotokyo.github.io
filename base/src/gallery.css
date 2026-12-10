@@ -1,0 +1,46 @@
+.detail-gallery { min-width: 0; }
+.detail-gallery .favorite-button { width: 44px; height: 44px; }
+.gallery-navigation { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px; pointer-events: none; }
+.gallery-arrow { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); pointer-events: auto; touch-action: manipulation; }
+.gallery-counter { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); padding: 7px 12px; color: var(--ink); background: rgba(21, 17, 28, .94); border: 1px solid var(--glass-edge); border-radius: 30px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gallery-thumbnails { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; padding: 8px 3px 5px; scrollbar-width: thin; scrollbar-color: var(--muted) transparent; }
+.gallery-thumbnail { display: block; flex: 0 0 52px; width: 52px; height: 60px; overflow: hidden; border: 2px solid transparent; border-radius: 9px; background: var(--raised); touch-action: manipulation; }
+.gallery-thumbnail[aria-pressed="true"] { border-color: var(--accent); }
+.gallery-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gallery-thumbnail .product-placeholder { min-height: 0; gap: 3px; font-size: 11px; line-height: 1.2; }
+.gallery-thumbnail .product-placeholder > svg { width: 17px; height: 17px; }
+.gallery-thumbnail .product-placeholder > span { font-size: 0; }
+.gallery-thumbnail:focus-visible { outline-offset: 1px; }
+
+.admin-gallery-section.admin-photo-section { display: block; }
+.admin-gallery-section h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-gallery-count { color: var(--admin-muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.admin-gallery-section .admin-upload-control { margin-top: 15px; }
+.admin-gallery-full { opacity: .5; cursor: default; }
+.admin-gallery-list { display: grid; gap: 10px; list-style: none; padding: 4px; margin: 18px 0 0; max-height: 640px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--admin-muted) transparent; }
+.admin-gallery-item { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 0 10px; padding: 10px 0; border-top: 1px solid var(--admin-line); }
+.admin-gallery-item > .admin-product-image { width: 52px; height: 68px; }
+.admin-gallery-item-content { min-width: 0; }
+.admin-gallery-photo-label { display: block; font-size: 12px; font-weight: 600; line-height: 20px; }
+.admin-gallery-photo-label > span, .admin-gallery-file-name { color: var(--admin-muted); font-size: 11px; font-weight: 400; }
+.admin-gallery-file-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 18px; }
+.admin-gallery-cover { display: flex; align-items: center; gap: 5px; min-height: 44px; padding: 0; color: var(--ink); font-size: 12px; text-align: left; touch-action: manipulation; }
+.admin-gallery-cover[aria-pressed="true"] { color: var(--accent); }
+.admin-gallery-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 4px; margin-top: 3px; }
+.admin-gallery-actions .admin-icon-button { min-width: 44px; min-height: 44px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery-arrow:hover { border-color: var(--muted); }
+  .gallery-thumbnail:hover { border-color: var(--muted); }
+  .gallery-thumbnail[aria-pressed="true"]:hover { border-color: var(--accent); }
+  .admin-gallery-cover:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+@media (max-width: 560px) {
+  .admin-gallery-section .admin-product-preview { width: 100%; height: auto; aspect-ratio: 5 / 4; max-height: 280px; }
+  .admin-gallery-section .admin-product-preview .admin-image-placeholder > span { font-size: 12px; }
+  .admin-gallery-list { display: flex; gap: 14px; max-height: none; overflow-x: auto; overflow-y: hidden; margin-inline: 0; padding: 4px 4px 10px; }
+  .admin-gallery-item { flex: 0 0 max(136px, calc((100% - 14px) / 2)); grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .admin-gallery-item > .admin-product-image { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+  .admin-gallery-actions { justify-content: space-between; gap: 0; }
+}
