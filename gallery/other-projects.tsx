@@ -9,8 +9,8 @@ export function OtherProjects() {
       <div className="download-project-intro">
         <h2 id="progrev-title">{text('Прогрев Telegram-аккаунтов', 'Telegram account warmer')}</h2>
         <p>{text('Утилита для прогрева аккаунтов Телеграм.', 'A utility for warming up Telegram accounts.')}</p>
+        <p className="project-stack"><span>{text('Стек', 'Stack')}:</span> Python, Pyrogram, SQLite, APScheduler</p>
         <a className="project-download" href="/downloads/telegram-account-warmer.zip" download="telegram-account-warmer.zip">{text('Скачать ZIP', 'Download ZIP')}</a>
-        <p className="project-license">{text('Бесплатно · исходники Python', 'Free · Python source code')}</p>
       </div>
       <div className="download-project-details">
         <details open>
@@ -41,8 +41,8 @@ export function OtherProjects() {
       <div className="download-project-intro">
         <h2 id="kwork-parser-title">Kwork Parser</h2>
         <p>{text('Парсер Kwork с уведомлениями в Telegram: сообщения, просмотры, заказы и сводка.', 'A Kwork parser with Telegram alerts for messages, views, orders, and summaries.')}</p>
+        <p className="project-stack"><span>{text('Стек', 'Stack')}:</span> Python, Playwright, aiogram, SQLite, APScheduler</p>
         <a className="project-download" href="/downloads/kwork-parser.zip" download="kwork-parser.zip">{text('Скачать ZIP', 'Download ZIP')}</a>
-        <p className="project-license">{text('Исходники Python · Playwright', 'Python source · Playwright')}</p>
       </div>
       <div className="download-project-details">
         <details open>
@@ -66,10 +66,10 @@ export function OtherProjects() {
     </article>
     <article className="download-project" id="youtube-parser" aria-labelledby="youtube-parser-title">
       <div className="download-project-intro">
-        <h2 id="youtube-parser-title">YouTube Channel Parser</h2>
+        <h2 id="youtube-parser-title">{text('Парсер ютуб-каналов', 'YouTube Channel Parser')}</h2>
         <p>{text('Поиск игровых YouTube-каналов, фильтрация по географии и статистике, поиск email и экспорт XLSX.', 'Finds gaming YouTube channels, filters them by geography and statistics, extracts emails, and exports XLSX.')}</p>
+        <p className="project-stack"><span>{text('Стек', 'Stack')}:</span> Python, YouTube Data API, Playwright, openpyxl</p>
         <a className="project-download" href="/downloads/youtube-parser.zip" download="youtube-parser.zip">{text('Скачать ZIP', 'Download ZIP')}</a>
-        <p className="project-license">{text('Исходники Python · YouTube Data API', 'Python source · YouTube Data API')}</p>
       </div>
       <div className="download-project-details">
         <details open>
@@ -93,10 +93,10 @@ export function OtherProjects() {
     </article>
     <article className="download-project" id="autojointg" aria-labelledby="autojointg-title">
       <div className="download-project-intro">
-        <h2 id="autojointg-title">Autojointg</h2>
+        <h2 id="autojointg-title">{text('Автовступление в телеграм-каналы', 'Autojointg')}</h2>
         <p>{text('CLI-утилита на Python для последовательного вступления нескольких аккаунтов Telegram в каналы.', 'A Python CLI utility for sequentially joining channels with multiple Telegram user accounts.')}</p>
+        <p className="project-stack"><span>{text('Стек', 'Stack')}:</span> Python, Telethon</p>
         <a className="project-download" href="/downloads/telegram-channel-joiner.zip" download="telegram-channel-joiner.zip">{text('Скачать ZIP', 'Download ZIP')}</a>
-        <p className="project-license">{text('Исходники Python · Telethon CLI', 'Python source · Telethon user-account CLI')}</p>
       </div>
       <div className="download-project-details">
         <details open>

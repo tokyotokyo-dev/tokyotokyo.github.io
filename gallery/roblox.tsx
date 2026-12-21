@@ -39,6 +39,7 @@ function ScriptDetail({ script, onSelect }: { script: RobloxScript; onSelect: Pr
       <div className="script-game"><img src={`/roblox/${script.id}.webp`} alt={script.name} width="512" height="512" /><a href={`https://www.roblox.com/games/${script.placeId}/`} target="_blank" rel="noopener noreferrer">{text('Игра в Roblox', 'Game on Roblox')}</a></div>
       <section className="script-source" aria-labelledby="script-source-heading">
         <div className="script-source-header"><h2 id="script-source-heading">{text('Скрипт', 'Script')}</h2><button className="gallery-button" onClick={() => void copy()}>{copied === 'copied' ? text('Скопировано', 'Copied') : text('Скопировать', 'Copy script')}</button></div>
+        <p className="script-stack"><span>{text('Стек', 'Stack')}:</span> {script.stack}</p>
         {script.note && <p className="script-note">{script.note}</p>}
         <pre tabIndex={0} aria-label={text('Код скрипта', 'Script code')}><code ref={code}>{script.code}</code></pre>
         <p className="script-copy-status" role="status">{copied === 'manual' ? text('Код выделен. Скопируйте его через меню браузера или Ctrl+C.', 'Code selected. Copy it using your browser menu or Ctrl+C.') : copied === 'copied' ? text('Скрипт скопирован в буфер обмена.', 'Script copied to clipboard.') : ''}</p>
@@ -62,7 +63,7 @@ export function RobloxSection({ selected, onSelect }: Props) {
   const text = (ru: string, en: string) => locale === 'ru' ? ru : en
   return <div className="roblox-section">
     {selected ? <ScriptDetail script={selected} onSelect={onSelect} /> : <section className="roblox-grid" aria-label={text('Скрипты для игр Roblox', 'Scripts for Roblox games')}>
-      {robloxScripts.map(script => <article className="roblox-card" key={script.id}><figure className="variant-figure"><div className="roblox-avatar"><img src={`/roblox/${script.id}.webp`} alt={script.name} width="512" height="512" /></div><figcaption className="variant-caption"><h2><a className="variant-project" href={scriptUrl(script.id)} onClick={event => { if (internal(event)) { event.preventDefault(); onSelect(script.id) } }}>{script.name}</a></h2></figcaption></figure></article>)}
+      {robloxScripts.map(script => <article className="roblox-card" key={script.id}><figure className="variant-figure"><div className="roblox-avatar"><img src={`/roblox/${script.id}.webp`} alt={script.name} width="512" height="512" /></div><figcaption className="variant-caption"><h2><a className="variant-project" href={scriptUrl(script.id)} onClick={event => { if (internal(event)) { event.preventDefault(); onSelect(script.id) } }}>{script.name}</a></h2><p className="project-stack"><span>{text('Стек', 'Stack')}:</span> {script.stack}</p></figcaption></figure></article>)}
     </section>}
     <DiscordCommunity />
   </div>

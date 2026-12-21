@@ -9,8 +9,8 @@ export function TelegramBots() {
       <div className="download-project-intro">
         <h2 id="shain-title">{text('Ютуб-тикток парсер.', 'Youtube-tiktok parser.')}</h2>
         <p>{text('Telegram-бот для публичной статистики TikTok и YouTube.', 'A Telegram bot for public TikTok and YouTube statistics.')}</p>
+        <p className="project-stack"><span>{text('Стек', 'Stack')}:</span> Python, aiogram, TikTokApi, Playwright</p>
         <a className="project-download" href="/downloads/youtube-tiktok-parser.zip" download="youtube-tiktok-parser.zip">{text('Скачать ZIP', 'Download ZIP')}</a>
-        <p className="project-license">{text('Исходники Python', 'Python source code')}</p>
       </div>
       <div className="download-project-details">
         <details open>
@@ -35,8 +35,8 @@ export function TelegramBots() {
       <div className="download-project-intro">
         <h2 id="video-downloader-title">{text('Загрузчик видео', 'Video Downloader')}</h2>
         <p>{text('Telegram-бот для скачивания видео по ссылке с выбором качества.', 'A Telegram bot that downloads linked videos with a quality choice.')}</p>
+        <p className="project-stack"><span>{text('Стек', 'Stack')}:</span> Python, aiogram, yt-dlp, SQLite</p>
         <a className="project-download" href="/downloads/video-downloader.zip" download="video-downloader.zip">{text('Скачать ZIP', 'Download ZIP')}</a>
-        <p className="project-license">{text('Исходники Python · aiogram', 'Python source · aiogram')}</p>
       </div>
       <div className="download-project-details">
         <details open>
@@ -60,10 +60,10 @@ export function TelegramBots() {
     </article>
     <article className="download-project" id="telegram-shop-prototype" aria-labelledby="telegram-shop-prototype-title">
       <div className="download-project-intro">
-        <h2 id="telegram-shop-prototype-title">Telegram Shop Prototype</h2>
+        <h2 id="telegram-shop-prototype-title">{text('Прототип магазина телеграм', 'Telegram Shop Prototype')}</h2>
         <p>{text('Прототип Telegram-магазина с inline-меню для VPN, Telegram Stars и Premium.', 'A Telegram shop prototype with inline menus for VPN, Telegram Stars, and Premium.')}</p>
+        <p className="project-stack"><span>{text('Стек', 'Stack')}:</span> Python, python-telegram-bot</p>
         <a className="project-download" href="/downloads/telegram-shop-prototype.zip" download="telegram-shop-prototype.zip">{text('Скачать ZIP', 'Download ZIP')}</a>
-        <p className="project-license">{text('Исходники Python · python-telegram-bot', 'Python source · python-telegram-bot')}</p>
       </div>
       <div className="download-project-details">
         <details open>
@@ -89,8 +89,8 @@ export function TelegramBots() {
       <div className="download-project-intro">
         <h2 id="telegram-subscription-bot-title">{text('Telegram-бот подписок', 'Telegram Subscription Bot')}</h2>
         <p>{text('Шаблон Telegram-бота подписок на aiogram с профилем, админ-панелью, SQLite и интеграциями Telegram Stars и CryptoBot. СБП: заглушка; выдача VPN-доступа не подключена.', 'An aiogram subscription bot template with profiles, an admin panel, SQLite, and Telegram Stars and CryptoBot integrations. SBP is a stub; VPN provisioning is not connected.')}</p>
+        <p className="project-stack"><span>{text('Стек', 'Stack')}:</span> Python, aiogram, SQLAlchemy, SQLite</p>
         <a className="project-download" href="/downloads/telegram-subscription-bot.zip" download="telegram-subscription-bot.zip">{text('Скачать ZIP', 'Download ZIP')}</a>
-        <p className="project-license">{text('Исходники Python · aiogram · SQLAlchemy', 'Python source · aiogram · SQLAlchemy')}</p>
       </div>
       <div className="download-project-details">
         <details open>

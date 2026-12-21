@@ -21,8 +21,9 @@ try {
     const page = await context.newPage()
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(`${origin}/?section=other`, { waitUntil: 'networkidle' })
-     await checkDownloadProject(page, 'progrev', locale)
-     await checkDownloadProject(page, 'autojointg', locale)
+      await checkDownloadProject(page, 'progrev', locale)
+      await checkDownloadProject(page, 'youtube-parser', locale)
+      await checkDownloadProject(page, 'autojointg', locale)
      assert.equal(await page.locator('.download-project').count(), 4)
     assert.equal(await page.locator('.portfolio-empty').count(), 0)
      assert.equal(await page.locator('#progrev .project-download').getAttribute('href'), '/downloads/telegram-account-warmer.zip')
@@ -36,7 +37,7 @@ try {
       }))
       assert.equal(layout.overflow, 0)
       assert.deepEqual(layout.escaped, [])
-      for (const target of [page.locator('.project-download'), page.locator('.download-project summary').first(), page.locator('.portfolio-nav a[aria-current="page"]')]) {
+      for (const target of [page.locator('#progrev .project-download'), page.locator('.download-project summary').first(), page.locator('.portfolio-nav a[aria-current="page"]')]) {
         await target.hover()
         const metrics = await target.evaluate(element => {
           const luminance = value => value.match(/[\d.]+/g).slice(0, 3).map(Number).map(channel => { channel /= 255; return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4 }).reduce((sum, channel, index) => sum + channel * [.2126, .7152, .0722][index], 0)
@@ -62,7 +63,7 @@ try {
     await page.keyboard.press('Space')
     assert.equal(await page.locator('.download-project details').first().evaluate(element => element.open), true)
 
-    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.project-download').click()])
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#progrev .project-download').click()])
      assert.equal(download.suggestedFilename(), 'telegram-account-warmer.zip')
     const bytes = await readFile(await download.path())
     assert.equal(createHash('sha256').update(bytes).digest('hex'), packageInfo.sha256)

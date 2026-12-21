@@ -12,6 +12,9 @@
 .script-source { min-width: 0; }
 .script-source-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .script-source h2, .discord-community h2 { font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: -.02em; }
+.project-stack, .script-stack { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--portfolio-muted); overflow-wrap: anywhere; }
+.project-stack span, .script-stack span { color: var(--portfolio-text); font-weight: 600; }
+.script-stack { margin: 0 0 16px; }
 .script-source pre { margin: 0; max-height: min(65svh, 640px); overflow: auto; padding: 24px; background: var(--portfolio-surface); color: var(--portfolio-text); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.8; user-select: text; tab-size: 4; scrollbar-color: var(--portfolio-muted) var(--portfolio-surface); }
 .script-source code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 .script-note { margin: 0 0 16px; color: var(--portfolio-muted); font-size: 14px; line-height: 1.5; }

@@ -132,13 +132,14 @@ try {
       assert.ok((await title.innerText()).trim(), `${project.id}: visible project name`)
       assert.ok((await card.locator('p').innerText()).trim(), `${project.id}: factual description`)
       assert.equal(await title.locator('a').getAttribute('href'), variantUrl(project))
-      assert.equal(await title.locator('a').getAttribute('aria-describedby'), `project-${project.id}-description`)
+      assert.equal(await title.locator('a').getAttribute('aria-describedby'), `project-${project.id}-description project-${project.id}-stack`)
       assert.equal(await card.locator('p').getAttribute('id'), `project-${project.id}-description`)
+      assert.equal(await card.locator(`#project-${project.id}-stack`).count(), 1, `${project.id}: technology stack is visible`)
       assert.equal(await page.getByRole('link', { name: await title.innerText(), exact: true }).count(), 1, `${project.id}: unique accessible project link`)
       if (project.id === 'store') assert.equal(await title.innerText(), locale === 'ru' ? 'Магазин' : 'Store')
     }
     assert.equal(await page.locator('a[href*="name="]').count(), 0)
-    assert.equal(await page.locator('iframe,input,select').count(), 0)
+    assert.equal(await page.locator('iframe:not(.portfolio-cross-background),input,select').count(), 0)
     assert.equal(await page.locator('.variant-card svg,.gallery-heading span').count(), 0)
     for (const image of await page.locator('.variant-preview img').all()) {
       await image.scrollIntoViewIfNeeded()
@@ -151,12 +152,12 @@ try {
       const measured = await page.evaluate(() => ({
         overflow: document.documentElement.scrollWidth - innerWidth,
         columns: getComputedStyle(document.querySelector('.gallery-grid')).gridTemplateColumns.split(' ').length,
-        captionType: [...document.querySelectorAll('.variant-card h2,.variant-card p')].map(element => {
+         captionType: [...document.querySelectorAll('.variant-card h2,.variant-card p')].map(element => {
           const style = getComputedStyle(element)
           const linear = channel => { const value = channel / 255; return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4 }
           const luminance = css => css.match(/[\d.]+/g).slice(0, 3).map(Number).map(linear).reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0)
           const foreground = luminance(style.color), background = luminance(getComputedStyle(document.documentElement).backgroundColor)
-          return { text: element.textContent.trim(), fontSize: parseFloat(style.fontSize), contrast: (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05) }
+           return { text: element.textContent.trim(), fontSize: parseFloat(style.fontSize), minimum: element.classList.contains('variant-stack') ? 13 : 14, contrast: (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05) }
         }),
         clippedText: [...document.querySelectorAll('.portfolio-nav a,.variant-card h2,.variant-card p')].flatMap(element => {
           const box = element.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(element)
@@ -167,7 +168,7 @@ try {
       assert.equal(measured.columns, width <= 620 ? 1 : 2)
       assert.deepEqual(measured.clippedText, [])
       for (const caption of measured.captionType) {
-        assert.ok(caption.fontSize >= 14, `${width}: unreadable caption ${JSON.stringify(caption)}`)
+         assert.ok(caption.fontSize >= caption.minimum, `${width}: unreadable caption ${JSON.stringify(caption)}`)
         assert.ok(caption.contrast >= 4.5, `${width}: caption contrast ${JSON.stringify(caption)}`)
       }
       for (const link of [page.locator('.portfolio-nav a[aria-current="page"]'), page.locator('.portfolio-nav a').nth(1), page.locator('.variant-card h2 a').first()]) {

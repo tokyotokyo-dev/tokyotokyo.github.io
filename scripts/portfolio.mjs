@@ -33,6 +33,14 @@ const config = {
   envFile: false,
   publicDir: resolve(root, 'public'),
   plugins: [vitePrivatePaths(), {
+    name: 'portfolio-favicon',
+    transformIndexHtml() {
+      return [
+        { tag: 'link', attrs: { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }, injectTo: 'head' },
+        { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', sizes: 'any', href: '/favicon.svg' }, injectTo: 'head' },
+      ]
+    },
+  }, {
     name: 'portfolio-store-localization',
     enforce: 'pre',
     transform(source, id) {

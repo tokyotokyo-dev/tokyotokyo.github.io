@@ -38,7 +38,28 @@ export async function checkGalleryPreferences(page, locale, appearance) {
 export async function checkLinks(page, locale) {
   assert.equal(new URL(page.url()).searchParams.get('section'), 'links', 'Links has its own portfolio section')
   assert.equal(await page.locator('#links').count(), 1, 'Links section is present')
-   assert.equal(await page.locator('#links-title').innerText(), locale === 'ru' ? 'Мои соц-сети(сверяйте теги):' : 'My social networks (check tags):', 'Localized Links heading')
+  assert.equal(await page.locator('#links-title').innerText(), locale === 'ru' ? 'Мои соцсети' : 'My social profiles', 'Localized Links heading')
+  const about = page.locator('.portfolio-about')
+  assert.equal(await about.locator('h2').innerText(), locale === 'ru' ? 'Обо мне' : 'About me', 'Localized About heading')
+  assert.equal(await about.locator('.portfolio-about-list li').count(), 6, 'About lists the supplied work areas')
+  assert.match(await about.innerText(), /TypeScript, React, Three\.js \(WebGL \/ R3F\)/, 'About shows the supplied stack')
+  assert.match(await about.innerText(), /Bug Hunting & QA \(security-first approach & API testing\)/, 'About shows the supplied background')
+  const cross = page.locator('.portfolio-cross-background')
+  assert.equal(await cross.count(), 1, 'Portfolio has one decorative cross background')
+  assert.equal(await cross.getAttribute('src'), '/wallpapers/portfolio-cross.html')
+  assert.equal(await cross.getAttribute('aria-hidden'), 'true')
+  const motionToggle = page.locator('.cross-motion-toggle')
+  const wasPaused = await motionToggle.getAttribute('aria-pressed')
+  await motionToggle.click()
+  assert.notEqual(await motionToggle.getAttribute('aria-pressed'), wasPaused, 'Cross pause button changes its state')
+  assert.equal(await page.evaluate(() => localStorage.getItem('portfolio:cross-paused')), String(wasPaused !== 'true'), 'Cross pause choice is saved')
+  assert.equal(await motionToggle.getAttribute('aria-label'), (wasPaused === 'true')
+    ? locale === 'ru' ? 'Приостановить вращение креста' : 'Pause cross rotation'
+    : locale === 'ru' ? 'Возобновить вращение креста' : 'Resume cross rotation')
+  await motionToggle.click()
+  assert.equal(await motionToggle.getAttribute('aria-pressed'), wasPaused, 'Cross pause button restores its previous state')
+  assert.equal(await page.evaluate(() => localStorage.getItem('portfolio:cross-paused')), String(wasPaused === 'true'), 'Restored cross state is saved')
+  assert.equal(await motionToggle.getAttribute('aria-label'), locale === 'ru' ? 'Приостановить вращение креста' : 'Pause cross rotation')
   assert.equal(await page.locator('.portfolio-links-list').count(), 1, 'Links use one unframed list')
   const telegram = page.locator('.portfolio-link-telegram')
   assert.equal(await telegram.count(), 1, 'Telegram access link is present')
@@ -72,7 +93,7 @@ export async function checkLinks(page, locale) {
 export async function checkMiniAppOrder(page) {
   const locale = await page.locator('html').getAttribute('lang')
   assert.ok(['ru', 'en'].includes(locale), 'Supported gallery language')
-   const firstIds = ['engine', 'terrarium', 'store', 'lock', 'pixels']
+  const firstIds = ['engine', 'terrarium', 'store', 'lock', 'pixels']
   const lastIds = ['turntable', 'maze']
   assert.deepEqual(galleryProjects.slice(0, 5).map(project => project.id), firstIds, 'Agreed first five Mini-apps')
   assert.deepEqual(galleryProjects.slice(-2).map(project => project.id), lastIds, 'Turntable and Fog Maze remain at the bottom')
@@ -87,11 +108,27 @@ export async function checkMiniAppOrder(page) {
   assert.ok(links.findIndex(href => href.startsWith('/mini-apps/store/')) > 0, 'The store is not the first Mini-app')
   const titles = await page.locator('.variant-card h2').allTextContents()
   assert.deepEqual(titles.slice(0, 5), locale === 'ru'
-      ? ['Engine Lab', 'Террариум', 'Магазин', 'Отмычка', 'Пиксельные стикеры']
-      : ['Engine Lab', 'Terrarium', 'Store', 'Lockpick', 'Pixel Stickers'])
+    ? ['Engine Lab', 'Террариум', 'Магазин', 'Отмычка', 'Пиксельные стикеры']
+    : ['Engine Lab', 'Terrarium', 'Store', 'Lockpick', 'Pixel Stickers'])
   assert.deepEqual(titles.slice(-2), locale === 'ru'
     ? ['Виниловый пульт', 'Туман'] : ['Turntable', 'Fog Maze'])
-  const sceneClaims = await page.locator('.variant-card p').evaluateAll(elements => elements.filter(element => /Blender|Three\.js|WebGL/.test(element.textContent)).map(element => element.id).sort())
+  const projectStacks = {
+    engine: 'TypeScript, React, Canvas 2D, Web Audio API, AudioWorklet',
+    terrarium: 'TypeScript, React, Three.js, WebGL, Blender (glTF/GLB)',
+    store: 'TypeScript, React, Express, SQLite',
+    lock: 'TypeScript, React, Web Audio API',
+    pixels: 'TypeScript, React, Canvas 2D',
+    lofi: 'TypeScript, React, Web Audio API',
+    glitch: 'TypeScript, React, Canvas 2D, Web Workers',
+    aquarium: 'TypeScript, React, Three.js, WebGL, Blender (glTF/GLB)',
+    turntable: 'TypeScript, React, Web Audio API, AudioWorklet',
+    maze: 'TypeScript, React, Canvas 2D, Web Audio API',
+  }
+  for (const project of galleryProjects) {
+    assert.equal(await page.locator(`#project-${project.id}-stack`).innerText(), `${locale === 'ru' ? 'Стек' : 'Stack'}: ${projectStacks[project.id]}`, `${project.id}: visible localized technology stack`)
+    assert.equal(await page.locator(`#project-${project.id}-title a`).getAttribute('aria-describedby'), `project-${project.id}-description project-${project.id}-stack`)
+  }
+  const sceneClaims = await page.locator('.variant-card p[id$="-description"]').evaluateAll(elements => elements.filter(element => /Blender|Three\.js|WebGL/.test(element.textContent)).map(element => element.id).sort())
   assert.deepEqual(sceneClaims, ['project-aquarium-description', 'project-terrarium-description'], 'Blender and Three.js claims belong to the two verified 3D projects')
   for (const id of ['aquarium', 'terrarium']) {
     const description = await page.locator(`#project-${id}-description`).innerText()
@@ -118,12 +155,23 @@ export async function checkDownloadProject(page, project, locale) {
     progrev: ['Прогрев Telegram-аккаунтов', 'Telegram account warmer'],
     'video-downloader': ['Загрузчик видео', 'Video Downloader'],
     'kwork-parser': ['Kwork Parser', 'Kwork Parser'],
-     'youtube-parser': ['YouTube Channel Parser', 'YouTube Channel Parser'],
-      'telegram-shop-prototype': ['Telegram Shop Prototype', 'Telegram Shop Prototype'],
+     'youtube-parser': ['Парсер ютуб-каналов', 'YouTube Channel Parser'],
+       'telegram-shop-prototype': ['Прототип магазина телеграм', 'Telegram Shop Prototype'],
       'telegram-subscription-bot': ['Telegram-бот подписок', 'Telegram Subscription Bot'],
-     autojointg: ['Autojointg', 'Autojointg'],
+      autojointg: ['Автовступление в телеграм-каналы', 'Autojointg'],
    }
   assert.equal(await card.locator('h2').textContent(), titles[project][locale === 'ru' ? 0 : 1])
+  const stacks = {
+    shain: 'Python, aiogram, TikTokApi, Playwright',
+    'video-downloader': 'Python, aiogram, yt-dlp, SQLite',
+    'telegram-shop-prototype': 'Python, python-telegram-bot',
+    'telegram-subscription-bot': 'Python, aiogram, SQLAlchemy, SQLite',
+    progrev: 'Python, Pyrogram, SQLite, APScheduler',
+    'kwork-parser': 'Python, Playwright, aiogram, SQLite, APScheduler',
+    'youtube-parser': 'Python, YouTube Data API, Playwright, openpyxl',
+    autojointg: 'Python, Telethon',
+  }
+  assert.equal(await card.locator('.project-stack').innerText(), `${locale === 'ru' ? 'Стек' : 'Stack'}: ${stacks[project]}`, `${project}: visible localized technology stack`)
     const description = project === 'telegram-subscription-bot'
       ? locale === 'ru'
         ? 'Шаблон Telegram-бота подписок на aiogram с профилем, админ-панелью, SQLite и интеграциями Telegram Stars и CryptoBot. СБП: заглушка; выдача VPN-доступа не подключена.'
