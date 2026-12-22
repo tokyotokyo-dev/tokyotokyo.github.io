@@ -1,6 +1,6 @@
 ---
 name: Engine Lab
-description: Browser engine simulator with an animated mechanical cutaway and hands-on tuning controls.
+description: Browser engine simulator with an animated, shallow 2.5D mechanical cutaway and hands-on tuning controls.
 colors:
   canvas: "#000000"
   surface: "#111111"
@@ -248,7 +248,7 @@ components:
 
 ## Overview
 
-Operate surface for a portfolio engine simulator. The animated mechanical cutaway is the primary workspace; instruments report simulation state and the pedals control it. Direction follows the supplied Advance Engine Simulation references. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
+Operate surface for a portfolio engine simulator. The animated mechanical cutaway is the primary workspace; instruments report simulation state and the pedals control it. Direction follows the supplied Advance Engine Simulation references. The Canvas2D illustration uses shallow cast-metal depth, one upper-left key light and a restrained measuring plane; it stays live and is not replaced by a still image or a generic 3D asset. Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
 
 ## Colors
 
@@ -260,11 +260,11 @@ Manrope Variable is loaded locally for Russian and English labels, controls, and
 
 ## Layout
 
-At wide sizes, the engine workspace and instrument column share one bench; pedal controls span below. At phone sizes, the canvas precedes an instrument block with a narrow tachometer column. On viewports up to 780px wide and at least 600px high, the held controls stay at the bottom so a user can launch or drive without scrolling; document padding reserves their full height. Short landscape viewports keep controls in flow. Detailed sections replace the engine workspace while instruments and pedals remain available. Keep touch targets at least 44px and preserve safe-area insets.
+At wide sizes, the engine workspace and instrument column share one bench; driving controls span below. The eight section destinations include the engine scene itself, selected while the scene is open. The canvas uses the full assembly on a wide bench. Below 600px of canvas width, inline, banked and rotary engines each use a centered crop around their own mechanical core; the corresponding native intake and cutaway internals remain visible while the shared radiator and long exhaust route leave the tight frame. A short outlet stays beside the cutaway so the overrun flash remains visible. On phones, navigation is two rows of four; the compact career guide precedes the engine, and the control console follows it before telemetry. At 320px and 390px the engine and primary start, held-pedal, shift and dyno controls fit in the first viewport without covering the illustration; instruments remain in normal document flow below and are reachable by scrolling. Detailed panel content stays in document flow on phones, while the long career panel uses its own bounded scroller on desktop and returns to natural page flow on small screens. Keep touch targets at least 44px and preserve safe-area insets.
 
 ## Elevation & Depth
 
-No drop shadows are used. Separate the canvas, instruments, and controls with surface value changes and restrained separators. Borders indicate a real control boundary or selected action; do not nest panels for decoration.
+Inside the canvas, depth belongs to the engine: offset cast faces show the housing's top and side planes, with soft offset contact shadows grounded on the measuring plane. Light falls from the upper left and metallic highlights follow that direction. Outside the illustration, separate the canvas, instruments, and controls with surface value changes and restrained separators. Borders indicate a real control boundary or selected action; do not nest panels for decoration.
 
 ## Shapes
 
@@ -273,7 +273,7 @@ Workspaces use a 14px radius on desktop and 9px on phones. Controls use 7px corn
 ## Components
 
 - Start/stop is the strongest action. White against the dark work surface makes it easy to locate; running changes to a neutral stop state.
-- Brake and throttle use a shared pedal shape and clear pressed state. NOS retains its own violet treatment to distinguish its separate reservoir and held-action semantics.
+- Brake and throttle use a shared pedal shape, explicit hold labels and a clear pressed state. NOS retains its own violet treatment to distinguish its separate reservoir and held-action semantics.
 - The tachometer uses a compact scale with gear and RPM at its center. Shift lights, the needle, and current measurements update from simulator state.
 - The needle, RPM, gear, speed, power, and torque read live simulation values each display frame. Direct element updates keep the needle smooth without rendering all panels each frame; whole-number speed and ten-RPM precision retain readable measurements. No delayed interpolation is added to gear changes or pause.
 - Tuning, catalogue, garage, career, and workshop panels use inline tabs, labeled fields, lists, and charts. Their controls map to stored browser-local game state.

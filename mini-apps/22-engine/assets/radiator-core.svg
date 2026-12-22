@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 192" fill="none">
+  <defs><linearGradient id="tank" x1="4" y1="0" x2="108" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#46535b"/><stop offset=".15" stop-color="#d1dbdc"/><stop offset=".48" stop-color="#687780"/><stop offset=".8" stop-color="#d9e1df"/><stop offset="1" stop-color="#38454e"/></linearGradient><linearGradient id="fin" x1="10" y1="0" x2="101" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#26343b"/><stop offset=".45" stop-color="#87969a"/><stop offset=".56" stop-color="#38464e"/><stop offset="1" stop-color="#18242a"/></linearGradient></defs>
+  <rect x="5" y="4" width="102" height="184" rx="8" fill="#090e12" stroke="#10181d" stroke-width="4"/>
+  <rect x="6.5" y="4.5" width="99" height="183" rx="7.5" fill="url(#tank)" stroke="#202b32" stroke-width="3"/>
+  <rect x="17" y="17" width="78" height="158" rx="2" fill="url(#fin)" stroke="#121c21" stroke-width="2"/>
+  <path d="M20 22h72M20 169h72" stroke="#d4dddc" stroke-opacity=".6" stroke-width="1.5"/>
+  <path d="M21 26h70M21 34h70M21 42h70M21 50h70M21 58h70M21 66h70M21 74h70M21 82h70M21 90h70M21 98h70M21 106h70M21 114h70M21 122h70M21 130h70M21 138h70M21 146h70M21 154h70M21 162h70" stroke="#aab7b9" stroke-opacity=".52" stroke-width="1"/>
+  <path d="M25 18v156m12-156v156m12-156v156m12-156v156m12-156v156m12-156v156" stroke="#151f25" stroke-opacity=".8" stroke-width="1.5"/>
+  <path d="M14 10h84M14 181h84" stroke="#f1f5f1" stroke-opacity=".56" stroke-width="2"/>
+  <circle cx="12" cy="12" r="2.5" fill="#d2dcdd" stroke="#303c42"/><circle cx="100" cy="12" r="2.5" fill="#d2dcdd" stroke="#303c42"/><circle cx="12" cy="180" r="2.5" fill="#d2dcdd" stroke="#303c42"/><circle cx="100" cy="180" r="2.5" fill="#d2dcdd" stroke="#303c42"/>
+  <path d="M82 4V0h13v5m-13 183v4h13v-5" stroke="#aab6b8" stroke-width="4"/>
+</svg>

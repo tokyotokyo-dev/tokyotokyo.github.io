@@ -12,6 +12,14 @@ type Palette = {
 const TAU = Math.PI * 2
 const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value))
 const cycle = (value: number, length = TAU) => ((value % length) + length) % length
+// Keep the whole assembly, including the purge plume and exhaust tip, in view while
+// trimming the mostly empty margin in the original 1000 × 570 staging area.
+const VIEW = { left: 25, top: 52, right: 1008, bottom: 550 }
+const FOCUS_VIEWS = {
+  inline: { left: 220, top: 137, right: 820, bottom: 535 },
+  banked: { left: 115, top: 58, right: 885, bottom: 540 },
+  rotary: { left: 150, top: 70, right: 860, bottom: 535 },
+}
 const mix = (color: string, other: string, amount: number): string => {
   const parse = (value: string) => {
     const hex = value.replace('#', '')
@@ -29,14 +37,18 @@ export class EngineRenderer {
   private p!: Palette
   private state!: Telemetry
   private build!: Build
-  private light = false
   private classic = false
   private reduced = false
   private phase = 0
   private heldPhase = 0
+  private reducedPhase = 0
+  private detailScale = 1
+  private lastFrameKey: string | null = null
   private engineId = ''
   private active = false
   private disposed = false
+  private readonly componentSvg = new Map<string, HTMLImageElement>()
+  private lastBuildSignature = ''
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas
@@ -44,7 +56,7 @@ export class EngineRenderer {
     if (!this.ctx) throw new Error('Canvas2D unavailable')
   }
 
-  draw(engine: EngineSpec, build: Build, state: Telemetry, performance: Performance, light: boolean, reduced: boolean): void {
+  draw(engine: EngineSpec, build: Build, state: Telemetry, performance: Performance, _light: boolean, reduced: boolean): void {
     const c = this.ctx
     if (!c || this.disposed) return
     const bounds = this.canvas.getBoundingClientRect()
@@ -52,39 +64,83 @@ export class EngineRenderer {
     const height = this.canvas.clientHeight || bounds.height || width * .57
     const dpr = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1))
     const pixelsX = Math.max(1, Math.round(width * dpr)), pixelsY = Math.max(1, Math.round(height * dpr))
-    if (this.canvas.width !== pixelsX || this.canvas.height !== pixelsY) {
+    const rotaryLayout = engine.rotors > 0 || /rotary|wankel/i.test(engine.layout)
+    const bankedLayout = !rotaryLayout && (engine.banks > 1 || /^v|^w|boxer|flat/i.test(engine.layout))
+    const layoutKind = rotaryLayout ? 'rotary' : bankedLayout ? 'banked' : 'inline'
+    const focused = width < 600
+    const resized = this.canvas.width !== pixelsX || this.canvas.height !== pixelsY
+    if (resized) {
       this.canvas.width = pixelsX
       this.canvas.height = pixelsY
     }
     this.state = state
     this.build = build
-    this.light = light
     this.classic = build.art === 'classic'
+    const wasReduced = this.reduced
     this.reduced = reduced
     this.active = state.mode === 'running' || state.mode === 'cranking'
     if (engine.id !== this.engineId) {
       this.engineId = engine.id
       this.heldPhase = Number.isFinite(state.phase) ? state.phase : 0
+      this.reducedPhase = this.heldPhase
     }
     if (this.active && Number.isFinite(state.phase)) this.heldPhase = state.phase
-    this.phase = this.heldPhase
+    if (reduced && !wasReduced) this.reducedPhase = this.heldPhase
+    else if (!reduced) this.reducedPhase = this.heldPhase
+    // Reduced motion freezes the mechanical pose at the transition point. Telemetry
+    // and temperature can still update, but moving parts no longer chase simulation phase.
+    this.phase = reduced ? this.reducedPhase : this.heldPhase
     this.p = this.palette(build)
+    const buildSignature = JSON.stringify([build.parts, build.finishes, build.art])
+    if (buildSignature !== this.lastBuildSignature) {
+      this.lastBuildSignature = buildSignature
+      this.lastFrameKey = null
+    }
+
+    const staticFrame = !this.active || state.paused || reduced
+    if (staticFrame) {
+      const phaseKey = reduced ? this.phase : state.phase
+      // Exhaust material only changes perceptibly in broad temperature steps; the
+      // quantized input prevents harmless sub-degree telemetry changes from repainting
+      // this detailed scene on every animation frame in reduced-motion mode.
+      const heatKey = Math.round(state.egt / 8)
+    const frameKey = JSON.stringify([
+        engine.id, engine.code, engine.layout, engine.cylinders, engine.banks, engine.rotors,
+        build.art, build.finishes, build.parts, performance.induction,
+        state.mode, state.paused, phaseKey, heatKey, state.nosActive,
+        reduced ? 0 : state.boost, reduced ? 0 : state.flame, reduced ? 0 : state.purge,
+        reduced,
+      ])
+      if (!resized && frameKey === this.lastFrameKey) return
+      this.lastFrameKey = frameKey
+    } else {
+      this.lastFrameKey = null
+    }
     c.setTransform(1, 0, 0, 1, 0, 0)
     c.clearRect(0, 0, pixelsX, pixelsY)
-    const scale = Math.min(width / 1000, height / 570)
-    c.setTransform(scale * dpr, 0, 0, scale * dpr, (width - scale * 1000) * dpr / 2, (height - scale * 570) * dpr / 2)
+    // Keep the full assembly on a wide bench; on a narrow canvas, focus the cutaway
+    // instead of shrinking the pistons to make peripheral plumbing fit.
+    const view = focused ? FOCUS_VIEWS[layoutKind] : VIEW
+    const viewWidth = view.right - view.left, viewHeight = view.bottom - view.top
+    const scale = Math.min(width / viewWidth, height / viewHeight)
+    const x = (width - scale * viewWidth) / 2 - view.left * scale
+    const y = (height - scale * viewHeight) / 2 - view.top * scale
+    this.detailScale = scale * dpr
+    c.setTransform(scale * dpr, 0, 0, scale * dpr, x * dpr, y * dpr)
     c.lineCap = 'round'
     c.lineJoin = 'round'
     c.save()
     this.scene()
-    this.cooling()
+    if (!focused) this.cooling()
     const induction = this.induction(engine, performance)
-    this.exhaust(induction, true)
-    if (engine.rotors > 0 || /rotary|wankel/i.test(engine.layout)) this.rotary(engine)
-    else if (engine.banks > 1 || /^v|^w|boxer|flat/i.test(engine.layout)) this.banked(engine)
-    else this.inline(engine)
-    this.exhaust(induction, false)
-    this.nitrous()
+    if (!focused) this.exhaust(induction, true)
+    else this.focusedExhaustPort(layoutKind)
+    if (rotaryLayout) this.rotary(engine)
+    else if (bankedLayout) this.banked(engine)
+    else this.inline(engine, focused)
+    if (!focused) this.exhaust(induction, false)
+    else this.focusedExhaustFlash(layoutKind)
+    this.nitrous(focused)
     c.restore()
   }
 
@@ -95,6 +151,7 @@ export class EngineRenderer {
       c.setTransform(1, 0, 0, 1, 0, 0)
       c.clearRect(0, 0, this.canvas.width, this.canvas.height)
     }
+    this.lastFrameKey = null
   }
 
   private palette(build: Build): Palette {
@@ -118,7 +175,7 @@ export class EngineRenderer {
     }
     return {
       ...defaults,
-      ink: this.classic ? '#25231f' : '#242e36', cavity: this.light ? '#263139' : '#10171d',
+      ink: this.classic ? '#25231f' : '#242e36', cavity: '#10171d',
       steel: this.classic ? '#b6b4a6' : '#c8d0d5', coolant: this.classic ? '#529e9d' : '#459cda', gasket: '#605340',
     } as Palette
   }
@@ -126,11 +183,12 @@ export class EngineRenderer {
   private gradient(x: number, y: number, width: number, height: number, color: string): Paint {
     if (this.classic) return color
     const g = this.ctx!.createLinearGradient(x, y, x + width, y + height)
-    g.addColorStop(0, mix(color, '#ffffff', .46))
-    g.addColorStop(.22, mix(color, '#ffffff', .14))
-    g.addColorStop(.5, color)
-    g.addColorStop(.78, mix(color, '#000000', .22))
-    g.addColorStop(1, mix(color, '#000000', .42))
+    g.addColorStop(0, mix(color, '#ffffff', .62))
+    g.addColorStop(.14, mix(color, '#ffffff', .3))
+    g.addColorStop(.36, mix(color, '#ffffff', .06))
+    g.addColorStop(.61, color)
+    g.addColorStop(.84, mix(color, '#000000', .22))
+    g.addColorStop(1, mix(color, '#000000', .5))
     return g
   }
 
@@ -141,13 +199,73 @@ export class EngineRenderer {
   }
 
   private rect(x: number, y: number, width: number, height: number, radius: number, fill: Paint | null, stroke: Paint | null = this.p.ink, line = 1.6): void {
+    const c = this.ctx!
+    this.roundedPath(x, y, width, height, radius)
+    this.paint(fill, stroke, line)
+  }
+
+  private roundedPath(x: number, y: number, width: number, height: number, radius: number): void {
     const c = this.ctx!, r = Math.min(radius, width / 2, height / 2)
     c.beginPath()
     c.moveTo(x + r, y); c.lineTo(x + width - r, y); c.quadraticCurveTo(x + width, y, x + width, y + r)
     c.lineTo(x + width, y + height - r); c.quadraticCurveTo(x + width, y + height, x + width - r, y + height)
     c.lineTo(x + r, y + height); c.quadraticCurveTo(x, y + height, x, y + height - r)
     c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath()
+  }
+
+  private polygon(points: readonly Point[], fill: Paint | null, stroke: Paint | null = this.p.ink, line = 1.2): void {
+    const c = this.ctx!
+    c.beginPath()
+    points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y))
+    c.closePath()
     this.paint(fill, stroke, line)
+  }
+
+  /** A shallow cast-metal housing with a top plane, a visible side wall and a soft cast shadow. */
+  private extrudedRect(x: number, y: number, width: number, height: number, radius: number, color: string, depth = 20): void {
+    const c = this.ctx!, rise = depth * .38
+    c.save()
+    c.shadowColor = 'rgba(0,0,0,.62)'
+    c.shadowBlur = this.detailScale < .5 ? 11 : 22
+    c.shadowOffsetX = depth * .42
+    c.shadowOffsetY = depth * .68
+    this.roundedPath(x, y, width, height, radius)
+    c.fillStyle = 'rgba(0,0,0,.2)'
+    c.fill()
+    c.restore()
+
+    this.rect(x + depth, y + rise, width, height, radius, mix(color, '#091116', .58), '#141d22', 1.2)
+    this.polygon(
+      [[x + radius, y], [x + width - radius, y], [x + width - radius + depth, y + rise], [x + radius + depth, y + rise]],
+      this.gradient(x + radius, y, width - radius * 2, rise, mix(color, '#ffffff', .12)),
+      mix(color, '#172128', .48), 1,
+    )
+    this.polygon(
+      [
+        [x + width - radius, y], [x + width, y + radius], [x + width, y + height - radius], [x + width - radius, y + height],
+        [x + width - radius + depth, y + height + rise], [x + width + depth, y + height - radius + rise],
+        [x + width + depth, y + radius + rise], [x + width - radius + depth, y + rise],
+      ],
+      this.gradient(x + width - radius, y, depth, height + rise, mix(color, '#000000', .34)),
+      '#172128', 1.2,
+    )
+    this.rect(x - 1, y - 1, width + 2, height + 2, radius + 1, null, mix(color, '#f4f8fa', .44), 1)
+    this.rect(x, y, width, height, radius, this.gradient(x, y, width, height * .32, color), '#1b252b', 1.8)
+    c.save()
+    this.roundedPath(x + .8, y + .8, width - 1.6, height - 1.6, radius)
+    c.clip()
+    const light = c.createRadialGradient(x + width * .16, y + height * .08, 1, x + width * .16, y + height * .08, Math.max(width, height) * .92)
+    light.addColorStop(0, 'rgba(255,255,255,.19)')
+    light.addColorStop(.36, 'rgba(255,255,255,.055)')
+    light.addColorStop(1, 'rgba(255,255,255,0)')
+    c.fillStyle = light
+    c.fillRect(x, y, width, height)
+    c.restore()
+    c.save(); c.globalAlpha = .9
+    this.line([[x + radius + 3, y + 2], [x + width - radius - 3, y + 2]], mix(color, '#ffffff', .8), 1.5)
+    this.line([[x + 2, y + radius + 3], [x + 2, y + height - radius - 3]], mix(color, '#ffffff', .4), 1)
+    this.line([[x + radius + 6, y + height - 2], [x + width - radius - 6, y + height - 2]], '#05090c', 1.2)
+    c.restore()
   }
 
   private circle(x: number, y: number, r: number, fill: Paint | null, stroke: Paint | null = this.p.ink, line = 1.5): void {
@@ -161,23 +279,31 @@ export class EngineRenderer {
   }
 
   private bolt(x: number, y: number, radius = 3.5): void {
+    // Sub-pixel fasteners turn into dark flecks on phones and cost a full path each.
+    if (radius * this.detailScale < .8) return
     const c = this.ctx!
     c.beginPath()
     for (let i = 0; i < 6; i++) {
       const a = i * TAU / 6, px = x + Math.cos(a) * radius, py = y + Math.sin(a) * radius
       if (i) c.lineTo(px, py); else c.moveTo(px, py)
     }
-    c.closePath(); this.paint(this.gradient(x, y - radius, 0, radius * 2, this.p.steel), this.p.ink, .8)
-    this.line([[x - radius * .4, y], [x + radius * .4, y]], '#58616a', .8)
+    c.closePath(); this.paint(this.gradient(x - radius, y - radius, radius * 1.4, radius * 1.7, '#798991'), '#111a20', 1)
+    this.circle(x - radius * .18, y - radius * .2, Math.max(.45, radius * .23), 'rgba(241,246,243,.72)', null)
+    this.line([[x - radius * .43, y + radius * .1], [x + radius * .4, y - radius * .05]], '#26333a', Math.max(.65, radius * .22))
   }
 
   private pipe(path: () => void, width: number, color: string, metal = true): void {
     const c = this.ctx!
-    c.beginPath(); path(); c.lineWidth = width + 3; c.strokeStyle = this.p.ink; c.stroke()
+    c.save(); c.shadowColor = 'rgba(0,0,0,.62)'; c.shadowBlur = Math.max(2, width * .28); c.shadowOffsetX = 1.2; c.shadowOffsetY = 2.4
+    c.beginPath(); path(); c.lineWidth = width + 4; c.strokeStyle = this.p.ink; c.stroke(); c.restore()
+    c.beginPath(); path(); c.lineWidth = width + 1; c.strokeStyle = mix(color, '#101820', .42); c.stroke()
     c.lineWidth = width; c.strokeStyle = color; c.stroke()
-    if (!this.classic && metal) {
-      c.save(); c.translate(-1.5, -1.7); c.beginPath(); path()
+    if (!this.classic && metal && width * this.detailScale >= 3.5) {
+      c.save(); c.translate(-1.5, -2.1); c.beginPath(); path()
       c.lineWidth = Math.max(1, width * .24); c.strokeStyle = mix(color, '#ffffff', .5); c.stroke(); c.restore()
+    }
+    if (!this.classic && metal && width * this.detailScale >= 8) {
+      c.save(); c.translate(0, width * .28); c.beginPath(); path(); c.lineWidth = Math.max(1, width * .1); c.strokeStyle = 'rgba(8,15,20,.46)'; c.stroke(); c.restore()
     }
   }
 
@@ -191,13 +317,30 @@ export class EngineRenderer {
   private scene(): void {
     const c = this.ctx!
     if (!this.classic) {
+      const wash = c.createRadialGradient(500, 280, 24, 500, 280, 520)
+      wash.addColorStop(0, 'rgba(119,149,165,.12)')
+      wash.addColorStop(.58, 'rgba(119,149,165,.035)')
+      wash.addColorStop(1, 'rgba(0,0,0,0)')
+      c.fillStyle = wash
+      c.fillRect(34, 70, 940, 464)
+
+      // The faint work-plane marks echo the measured backdrop in the reference scene.
+      c.save(); c.beginPath(); c.rect(38, 82, 924, 452); c.clip()
+      c.strokeStyle = 'rgba(137,159,171,.04)'
+      c.lineWidth = 1
+      for (let x = 50; x < 962; x += 72) { c.beginPath(); c.moveTo(x, 82); c.lineTo(x, 534); c.stroke() }
+      for (let y = 94; y < 534; y += 72) { c.beginPath(); c.moveTo(38, y); c.lineTo(962, y); c.stroke() }
+      c.restore()
+
       const shadow = c.createRadialGradient(506, 493, 10, 506, 493, 410)
-      shadow.addColorStop(0, this.light ? 'rgba(44,61,72,.14)' : 'rgba(0,0,0,.35)')
+      shadow.addColorStop(0, 'rgba(0,0,0,.56)')
+      shadow.addColorStop(.46, 'rgba(0,0,0,.28)')
       shadow.addColorStop(1, 'rgba(0,0,0,0)')
       c.save(); c.translate(0, 438); c.scale(1, .21)
       c.fillStyle = shadow; c.fillRect(40, -440, 920, 1000); c.restore()
     }
-    this.line([[38, 540], [962, 540]], this.light ? '#bdc7cd' : '#29343b', 1)
+    this.line([[38, 540], [962, 540]], '#35414a', 1.2)
+    for (let x = 52; x <= 948; x += 48) this.line([[x, 536], [x, 542]], '#46545e', .8)
   }
 
   private cooling(): void {
@@ -205,16 +348,22 @@ export class EngineRenderer {
     this.pipe(() => { c.moveTo(186, 261); c.bezierCurveTo(214, 262, 217, 226, 251, 227); c.lineTo(281, 227) }, 17, this.p.hoses, false)
     this.pipe(() => { c.moveTo(191, 460); c.bezierCurveTo(238, 470, 215, 419, 267, 429) }, 19, this.p.hoses, false)
     this.clampRing(211, 251, -.72, 17); this.clampRing(226, 451, -.9, 19)
-    this.rect(x, y, w, h, 9, this.gradient(x, y, w, 0, '#9caab0'))
+    const radiatorUpgrade = this.build.parts.radiator
+    const core = radiatorUpgrade !== 'stock' && !this.reduced ? this.svgImage('radiator-core') : undefined
+    this.extrudedRect(x, y, w, h, 9, radiatorUpgrade === 'motorsport' ? '#76989a' : '#9caab0', 12)
     this.rect(x + 9, y + 14, w - 18, h - 28, 1, '#323d44', '#1c252c')
-    for (let yy = y + 18; yy < y + h - 14; yy += 4) this.line([[x + 11, yy], [x + w - 11, yy]], this.light ? '#69777f' : '#6b777d', 1)
-    for (let xx = x + 13; xx < x + w - 10; xx += 8) this.line([[xx, y + 15], [xx, y + h - 15]], '#424e56', 1)
+    if (core?.complete && core.naturalWidth) c.drawImage(core, x + 9, y + 15, w - 18, h - 28)
+    const finStep = this.detailScale < .5 ? 10 : radiatorUpgrade === 'stock' ? 4 : 3
+    const barStep = this.detailScale < .5 ? 16 : 8
+    if (!core?.complete) for (let yy = y + 18; yy < y + h - 14; yy += finStep) this.line([[x + 11, yy], [x + w - 11, yy]], '#6b777d', 1)
+    for (let xx = x + 13; xx < x + w - 10; xx += barStep) this.line([[xx, y + 15], [xx, y + h - 15]], '#424e56', 1)
     this.rect(x - 4, y - 5, w + 8, 15, 6, this.gradient(x, y - 5, 0, 15, '#c1cbd0'))
     this.rect(x - 4, y + h - 10, w + 8, 15, 6, this.gradient(x, y + h - 10, 0, 15, '#c1cbd0'))
     this.rect(x + w - 37, y - 15, 24, 13, 4, '#7d8a92')
     this.circle(x + w - 25, y - 16, 10, '#aeb9bd'); this.line([[x + w - 31, y - 16], [x + w - 19, y - 16]], '#e6eef1', 3)
     const spin = this.reduced || !this.active ? 0 : this.phase * .37
-    for (let j = 0; j < 2; j++) this.fan(x + w / 2, y + 61 + j * 110, 45, spin + j * .3)
+    const fanCount = radiatorUpgrade === 'stock' || this.detailScale < .55 ? 2 : 3
+    for (let j = 0; j < fanCount; j++) this.fan(x + w / 2, y + (fanCount === 2 ? 61 + j * 110 : 43 + j * 74), fanCount === 2 ? 45 : 29, spin + j * .3)
     for (const yy of [y + 15, y + h - 14]) for (const xx of [x + 6, x + w - 6]) this.bolt(xx, yy, 3)
     this.rect(215, 325, 24, 67, 6, this.gradient(215, 325, 24, 0, '#52636b'))
     this.circle(227, 330, 8, this.p.accents); this.bolt(227, 330, 3)
@@ -223,14 +372,16 @@ export class EngineRenderer {
 
   private fan(x: number, y: number, r: number, angle: number): void {
     const c = this.ctx!
-    this.circle(x, y, r + 2, '#313b42', '#75838c', 2)
+    this.circle(x, y, r + 3, '#11191e', '#11191e', 2)
+    this.circle(x, y, r + 1, this.gradient(x - r, y - r, r * 2, r * 2, '#89969a'), '#c5cdce', 1.4)
     this.circle(x, y, r - 3, this.gradient(x - r, y - r, r * 2, r * 2, '#20272e'), '#151e23')
     c.save(); c.translate(x, y); c.rotate(angle)
-    for (let i = 0; i < 7; i++) {
-      c.rotate(TAU / 7); c.beginPath(); c.moveTo(5, -4)
+    const blades = this.detailScale < .5 ? 5 : 7
+    for (let i = 0; i < blades; i++) {
+      c.rotate(TAU / blades); c.beginPath(); c.moveTo(5, -4)
       c.bezierCurveTo(21, -17, r - 2, -17, r - 5, -2)
       c.bezierCurveTo(r - 9, 10, 17, 12, 8, 6); c.closePath()
-      this.paint(this.gradient(0, -15, r, 25, '#465158'), '#202b31', .7)
+      this.paint(this.gradient(0, -15, r, 25, '#65737a'), '#1b252b', .8)
     }
     c.restore(); this.circle(x, y, 11, '#56616b'); this.bolt(x, y, 5)
     for (let i = 0; i < 3; i++) {
@@ -239,15 +390,21 @@ export class EngineRenderer {
     }
   }
 
-  private inline(engine: EngineSpec): void {
+  private inline(engine: EngineSpec, focused = false): void {
     const c = this.ctx!, n = Math.max(1, Math.min(12, engine.cylinders || 4))
     const x = n === 1 ? 355 : 263, w = n === 1 ? 300 : 493, step = (w - 34) / n
     const bore = Math.min(80, step - 10), crankY = 438, radius = 25, rod = 106
     const top = 268, bottom = 487
     this.mounts(x, w, bottom)
-    this.rect(x - 5, top - 8, w + 10, bottom - top + 14, 17, this.gradient(x, top, w, 80, this.p.block), this.p.ink, 2.2)
+    this.extrudedRect(x - 5, top - 8, w + 10, bottom - top + 14, 17, this.p.block, 24)
     this.rect(x + 7, top + 3, w - 14, bottom - top - 12, 9, this.p.cavity, '#77848c', 1.2)
     this.rect(x + 12, 394, w - 24, 76, 17, '#1c262d', '#424e56', 1)
+    this.rect(x + 4, top - 14, w - 8, 8, 3, this.gradient(x + 4, top - 14, 0, 8, '#d8e0e2'), '#29343b', 1)
+    for (const px of [x + 18, x + w - 18]) {
+      this.rect(px - 5, top + 22, 10, bottom - top - 42, 4, this.gradient(px - 5, top + 22, 10, 0, '#788991'), '#26333a', .8)
+      this.line([[px - 1, top + 27], [px - 1, bottom - 25]], '#d5e0e4', .9)
+    }
+    const cavityTop = top + 3, cavityBottom = bottom - 9
     // The cut face follows the casting; hatching belongs only to exposed metal.
     for (let yy = top + 18; yy < bottom - 5; yy += 12) {
       this.line([[x - 2, yy], [x + 5, yy - 7]], mix(this.p.block, '#273844', .4), .8)
@@ -265,11 +422,21 @@ export class EngineRenderer {
       this.connectingRod(cx, wristY, pinX, pinY, Math.min(15, bore * .25))
       this.piston(cx, wristY, bore - 7, 46)
       this.circle(pinX, pinY, Math.min(11, bore * .2), this.gradient(pinX - 8, pinY - 8, 15, 15, this.p.rods), '#424b59', 1)
+      if (this.build.parts.pistons !== 'stock') {
+        this.line([[cx - bore * .3, wristY - 17], [cx + bore * .3, wristY - 17]], this.build.parts.pistons === 'billet' ? '#e5c27b' : '#d2dadd', 1)
+      }
       this.bolt(cx, bottom - 7, 3)
     }
+    // Polished section faces sit in front of the liners, framing the moving parts
+    // as a real cut edge instead of another outline around the whole block.
+    this.polygon([[x + 8, cavityTop + 8], [x + 16, cavityTop + 14], [x + 16, cavityBottom - 7], [x + 8, cavityBottom - 1]], this.gradient(x + 8, cavityTop, 8, 0, '#6d7b82'), '#1c262c', 1)
+    this.polygon([[x + w - 16, cavityTop + 14], [x + w - 8, cavityTop + 8], [x + w - 8, cavityBottom - 1], [x + w - 16, cavityBottom - 7]], this.gradient(x + w - 16, cavityTop, 8, 0, '#37444a'), '#11191e', 1)
+    this.line([[x + 9, cavityTop + 15], [x + 9, cavityBottom - 5]], '#d3dde0', 1.1)
+    this.line([[x + w - 9, cavityTop + 15], [x + w - 9, cavityBottom - 5]], '#11191e', 1.1)
     this.head(x, 184, w, centers, step)
     this.sump(x + 6, bottom + 8, w - 12, 33)
-    this.intake(x, w, centers, engine.code)
+    if (focused) this.compactIntake(x, w, centers, engine.code)
+    else this.intake(x, w, centers, engine.code)
     this.timing(x - 19, 188, 438, .95)
     this.rect(x + w + 10, 369, 18, 111, 5, this.gradient(x + w + 10, 369, 18, 0, '#66727a'))
     for (let y = 376; y < 476; y += 7) this.line([[x + w + 11, y], [x + w + 26, y]], '#a9b6bc', 1)
@@ -288,12 +455,26 @@ export class EngineRenderer {
   }
 
   private sleeve(cx: number, y: number, width: number, height: number): void {
-    this.rect(cx - width / 2 - 5, y - 2, width + 10, height + 6, 3, this.gradient(cx - width / 2, y, width, 0, this.p.block), null)
-    this.rect(cx - width / 2, y, width, height, 1, '#10191f', '#c3c1a3', 1.6)
+    const c = this.ctx!, left = cx - width / 2, right = cx + width / 2
+    this.rect(left - 6, y - 4, width + 12, height + 8, 5, this.gradient(left - 6, y, width + 12, 0, mix(this.p.block, '#e1e6e6', .18)), '#101a20', 1.2)
+    this.rect(left - 2, y + 3, width + 4, height - 3, 3, this.gradient(left - 2, y, width + 4, 0, mix(this.p.block, '#101820', .3)), '#293740', .7)
+    this.rect(left, y, width, height, 1, '#0b1217', '#26333a', 1)
+    const bore = c.createLinearGradient(left, y, right, y)
+    bore.addColorStop(0, '#d5d9d3')
+    bore.addColorStop(.07, '#56636a')
+    bore.addColorStop(.16, '#111a20')
+    bore.addColorStop(.78, '#0c1419')
+    bore.addColorStop(.94, '#46535a')
+    bore.addColorStop(1, '#c6ccc9')
+    this.rect(left + 3, y + 6, width - 6, height - 7, 1, bore, '#111b20', .5)
+    this.polygon([[left - 3, y + 1], [left + 2, y - 3], [right - 2, y - 3], [right + 3, y + 1], [right - 1, y + 6], [left + 1, y + 6]], this.gradient(left, y - 3, width, 0, '#d4d8d1'), '#27343a', 1)
+    this.line([[left + 4, y + 3], [right - 4, y + 3]], '#f1f3ed', 1.3)
+    this.line([[left + 4, y + 9], [left + 4, y + height - 8]], '#97a7ad', 1)
+    this.line([[right - 4, y + 9], [right - 4, y + height - 8]], '#05090c', 1.4)
     for (const side of [-1, 1]) {
       const x = cx + side * (width / 2 + 4)
-      this.line([[x, y + 6], [x, y + height - 9]], this.p.coolant, 3)
-      this.line([[x + side * 3, y + 6], [x + side * 3, y + height - 9]], '#99c7d9', .7)
+      this.line([[x, y + 7], [x, y + height - 9]], this.p.coolant, this.detailScale < .48 ? 2.4 : 3.2)
+      if (this.detailScale >= .48) this.line([[x + side * 3, y + 7], [x + side * 3, y + height - 9]], '#99c7d9', .7)
     }
   }
 
@@ -318,10 +499,13 @@ export class EngineRenderer {
   }
 
   private piston(x: number, wristY: number, width: number, height: number): void {
-    const y = wristY - height * .54
-    this.rect(x - width / 2, y, width, height, 4, this.gradient(x - width / 2, y, width, 0, this.p.pistons), '#323a3c', 1.2)
-    this.line([[x - width / 2 + 4, y + 1], [x + width / 2 - 4, y + 1]], '#f3eedb', 1.5)
-    for (const offset of [5, 9, 13]) {
+    const y = wristY - height * .54, left = x - width / 2
+    this.polygon([[left + 2, y + 3], [left + width + 2, y + 3], [left + width + 6, y + 7], [left + width + 6, y + height - 1], [left + width, y + height + 2], [left + 2, y + height - 2]], '#171d1e', '#080c0e', .8)
+    this.rect(left, y, width, height, 4, this.gradient(left, y, width, 0, this.p.pistons), '#263035', 1.1)
+    this.rect(left + 3, y + 2, width - 6, Math.max(4, height * .22), 2, this.gradient(left + 3, y + 2, width - 6, 0, mix(this.p.pistons, '#ffffff', .14)), '#747970', .65)
+    this.line([[left + 4, y + 1], [left + width - 4, y + 1]], '#fff7df', 1.5)
+    const rings = this.detailScale < .5 ? [7] : [5, 9, 13]
+    for (const offset of rings) {
       this.line([[x - width / 2 + 1, y + offset], [x + width / 2 - 1, y + offset]], '#343938', 1.8)
       this.line([[x - width / 2 + 2, y + offset + 1.5], [x + width / 2 - 2, y + offset + 1.5]], '#c9ccbd', .6)
     }
@@ -333,10 +517,14 @@ export class EngineRenderer {
   private connectingRod(x1: number, y1: number, x2: number, y2: number, width: number): void {
     const c = this.ctx!, length = Math.hypot(x2 - x1, y2 - y1)
     c.save(); c.translate(x1, y1); c.rotate(Math.atan2(y2 - y1, x2 - x1) - Math.PI / 2)
-    c.beginPath(); c.moveTo(-width * .46, 0); c.lineTo(-width * .25, length - 15)
-    c.quadraticCurveTo(-width * .95, length - 4, -width * .7, length + 5)
-    c.lineTo(width * .7, length + 5); c.quadraticCurveTo(width * .95, length - 4, width * .25, length - 15)
-    c.lineTo(width * .46, 0); c.closePath()
+    const shape = () => {
+      c.beginPath(); c.moveTo(-width * .46, 0); c.lineTo(-width * .25, length - 15)
+      c.quadraticCurveTo(-width * .95, length - 4, -width * .7, length + 5)
+      c.lineTo(width * .7, length + 5); c.quadraticCurveTo(width * .95, length - 4, width * .25, length - 15)
+      c.lineTo(width * .46, 0); c.closePath()
+    }
+    c.save(); c.translate(3, 4); shape(); c.fillStyle = '#10161a'; c.fill(); c.restore()
+    shape()
     this.paint(this.gradient(-width / 2, 0, width, 0, this.p.rods), '#3c4652', 1.1)
     this.line([[0, 12], [0, length - 18]], mix(this.p.rods, '#ffffff', .48), width * .22)
     this.line([[-width * .25, 17], [-width * .16, length - 21]], '#5e6a7a', .7)
@@ -357,7 +545,7 @@ export class EngineRenderer {
 
   private head(x: number, y: number, width: number, centers: number[], step: number): void {
     const c = this.ctx!
-    this.rect(x - 1, y + 6, width + 2, 75, 9, this.gradient(x, y, 0, 80, this.p.head), '#3a4650', 2)
+    this.extrudedRect(x - 1, y + 6, width + 2, 75, 9, this.p.head, 14)
     this.rect(x + 8, y + 14, width - 16, 59, 4, '#202a31', '#d1d9d9', 1)
     this.rect(x - 2, y + 79, width + 4, 5, 1, this.p.gasket, '#b6ab8e', .8)
     for (let i = 0; i < centers.length; i++) {
@@ -397,8 +585,9 @@ export class EngineRenderer {
     this.line([[0, 1], [0, 47 + lift]], '#d5ddd9', 3)
     this.rect(-size * .55, 4, size * 1.1, 5, 1, '#7b8591')
     c.beginPath()
-    for (let i = 0; i <= 48; i++) {
-      const t = i / 48, yy = 10 + t * (22 - lift), xx = Math.sin(t * TAU * 5) * size * .48
+    const turns = Math.max(12, Math.min(48, Math.ceil((22 - lift) * this.detailScale * 3.2)))
+    for (let i = 0; i <= turns; i++) {
+      const t = i / turns, yy = 10 + t * (22 - lift), xx = Math.sin(t * TAU * 5) * size * .48
       if (i) c.lineTo(xx, yy); else c.moveTo(xx, yy)
     }
     c.strokeStyle = this.classic ? '#9c8761' : '#a69dc0'; c.lineWidth = 2.8; c.stroke()
@@ -454,6 +643,19 @@ export class EngineRenderer {
     this.clampRing(369, 89, 0, 13); this.clampRing(784, 166, Math.PI / 2, 13)
   }
 
+  private compactIntake(x: number, width: number, centers: number[], code: string): void {
+    const c = this.ctx!, left = x + 28, top = 143, bodyWidth = width - 56
+    const itb = this.build.parts.intake === 'itb'
+    this.extrudedRect(left, top, bodyWidth, 27, 13, itb ? '#739ca6' : this.p.intake, 7)
+    this.rect(left + 9, top + 5, bodyWidth - 18, 15, 8, this.gradient(left + 9, top + 5, bodyWidth - 18, 0, itb ? '#739ca6' : this.p.intake), '#59656a', .8)
+    this.code(itb ? 'ITB · ' + code : code, x + width / 2, top + 13, 11)
+    for (const cx of centers) {
+      this.pipe(() => { c.moveTo(cx, top + 25); c.lineTo(cx, 184) }, 11, this.p.intake)
+      this.rect(cx - 8, top + 23, 16, 5, 2, this.gradient(cx - 8, top + 23, 16, 0, this.p.steel), '#343e42', .7)
+      if (itb) { this.rect(cx - 8, top + 7, 16, 8, 3, this.gradient(cx - 8, top + 7, 16, 0, '#d5ad60'), '#343e42', .8); this.line([[cx, top + 7], [cx, top + 14]], '#162228', 1.2) }
+    }
+  }
+
   private code(code: string, x: number, y: number, size = 13): void {
     const c = this.ctx!
     // Engine identifiers are content; surrounding UI owns all translated labels.
@@ -488,7 +690,10 @@ export class EngineRenderer {
   private mounts(x: number, width: number, bottom: number): void {
     for (const xx of [x + 17, x + width - 50]) {
       this.rect(xx, bottom - 12, 34, 37, 4, '#5b6870')
+      const c = this.ctx!
+      c.save(); c.shadowColor = 'rgba(0,0,0,.62)'; c.shadowBlur = this.detailScale < .5 ? 7 : 13; c.shadowOffsetX = 4; c.shadowOffsetY = 6
       this.rect(xx - 9, bottom + 17, 52, 12, 4, '#252d31', '#5d6970', 1)
+      c.restore()
       this.bolt(xx - 1, bottom + 23, 3); this.bolt(xx + 34, bottom + 23, 3)
     }
   }
@@ -550,6 +755,9 @@ export class EngineRenderer {
         c.lineTo(start + (n > 1 ? spacing * (heads.length - 1) : span / 2) + 43, 459 + (heads.length - 1) * 5)
         c.lineTo(start + (n === 1 ? span / 2 : 0) - 43, 459); c.closePath()
       }
+      c.save(); c.shadowColor = 'rgba(0,0,0,.68)'; c.shadowBlur = this.detailScale < .5 ? 11 : 22; c.shadowOffsetX = 12; c.shadowOffsetY = 15
+      c.beginPath(); face(); c.fillStyle = 'rgba(0,0,0,.18)'; c.fill(); c.restore()
+      c.save(); c.translate(20, 13); c.beginPath(); face(); c.fillStyle = mix(this.p.block, '#091116', .68); c.strokeStyle = '#141d22'; c.lineWidth = 1.5; c.fill(); c.stroke(); c.restore()
       c.beginPath(); face(); this.paint(this.gradient(firstX, firstY, 180, 160, this.p.block), '#3a4650', 2)
       c.save(); c.beginPath(); face(); c.clip()
       for (let i = 0; i < heads.length; i++) {
@@ -564,7 +772,7 @@ export class EngineRenderer {
         this.sleeve(0, -216, bore, 130)
         this.chamber(-bore / 2 + 3, -214, bore - 6, Math.max(2, wristY + 214 - 23), theta + bank * TAU, i)
         this.connectingRod(0, wristY, pinX, pinY, 12)
-        this.piston(0, wristY, bore - 7, 43)
+      this.piston(0, wristY, bore - 7, 43)
         this.rect(-bore / 2 - 5, -239, bore + 10, 24, 4, this.gradient(-bore / 2, -239, bore, 0, this.p.head))
         this.valve(-11, -268, .15, this.active ? Math.max(0, Math.sin(theta / 2)) * 4 : 0, 8)
         this.valve(11, -268, -.15, this.active ? Math.max(0, -Math.sin(theta / 2)) * 4 : 0, 8)
@@ -600,6 +808,7 @@ export class EngineRenderer {
     this.pipe(() => { c.moveTo(649, 96); c.lineTo(739, 96); c.bezierCurveTo(785, 96, 787, 151, 787, 190) }, 13, this.p.steel)
     this.clampRing(696, 96, 0, 13)
     this.timing(292, 256, 449, .72)
+    this.fuelRail(330, 670, 208, n)
   }
 
   private rotary(engine: EngineSpec): void {
@@ -607,7 +816,7 @@ export class EngineRenderer {
     const total = 482, slot = total / n, radius = Math.min(92, slot * .43), e = radius * .15
     const cy = 331, start = 272
     this.mounts(274, 474, 467)
-    this.rect(258, 208, 503, 273, 30, this.gradient(258, 208, 503, 90, this.p.block), '#3c4a54', 2.5)
+    this.extrudedRect(258, 208, 503, 273, 30, this.p.block, 24)
     for (let i = 0; i < 12; i++) this.line([[270, 226 + i * 20], [750, 226 + i * 20]], mix(this.p.block, '#000000', .2), 1)
     this.rect(269, 243, 481, 181, 14, this.p.cavity, '#667782', 1)
     this.rect(259, 440, 502, 30, 10, this.gradient(259, 440, 0, 30, this.p.head))
@@ -616,17 +825,20 @@ export class EngineRenderer {
       const cx = start + slot * (i + .5), theta = this.phase + i * Math.PI * 2 / n
       const housing = (extra = 0) => {
         c.beginPath()
-        for (let j = 0; j <= 120; j++) {
-          const t = j / 120 * TAU
+        const segments = Math.min(120, Math.max(48, Math.ceil((radius + extra) * this.detailScale * 1.55)))
+        for (let j = 0; j <= segments; j++) {
+          const t = j / segments * TAU
           const x = cx + (radius + extra) * Math.cos(t) + e * Math.cos(3 * t)
           const y = cy + (radius + extra) * Math.sin(t) + e * Math.sin(3 * t)
           if (j) c.lineTo(x, y); else c.moveTo(x, y)
         }
         c.closePath()
       }
-      housing(13); this.paint(this.gradient(cx - radius, cy - radius, radius * 2, radius * 2, this.p.head), '#45545f', 1.5)
+      c.save(); c.translate(7, 10); housing(16); c.fillStyle = 'rgba(0,0,0,.62)'; c.fill(); c.restore()
+      housing(16); this.paint(this.gradient(cx - radius, cy - radius, radius * 2, radius * 2, mix(this.p.head, '#e4e7e4', .16)), '#27353d', 1.8)
+      housing(10); this.paint(this.gradient(cx - radius, cy - radius, radius * 2, radius * 2, '#87949a'), '#d0d8d9', 1)
       housing(7); this.paint(null, this.p.coolant, 4)
-      housing(); this.paint('#182228', '#c7c5aa', 1.6)
+      housing(2); this.paint('#10191f', '#c7c5aa', 1.6)
       const rx = cx + e * Math.cos(theta), ry = cy + e * Math.sin(theta)
       const vertices: Point[] = Array.from({ length: 3 }, (_, k) => [rx + radius * Math.cos(theta / 3 + k * TAU / 3), ry + radius * Math.sin(theta / 3 + k * TAU / 3)])
       if (this.active && this.state.mode === 'running') {
@@ -639,16 +851,26 @@ export class EngineRenderer {
         }
         c.restore()
       }
-      c.beginPath()
-      for (let k = 0; k < 3; k++) {
-        const a = vertices[k], b = vertices[(k + 1) % 3], opposite = vertices[(k + 2) % 3]
-        const startAngle = Math.atan2(a[1] - opposite[1], a[0] - opposite[0])
-        const endAngle = Math.atan2(b[1] - opposite[1], b[0] - opposite[0])
-        const delta = cycle(endAngle - startAngle + Math.PI) - Math.PI
-        if (!k) c.moveTo(a[0], a[1])
-        c.arc(opposite[0], opposite[1], Math.hypot(a[0] - opposite[0], a[1] - opposite[1]), startAngle, startAngle + delta, delta < 0)
+      const rotorPath = () => {
+        c.beginPath()
+        for (let k = 0; k < 3; k++) {
+          const a = vertices[k], b = vertices[(k + 1) % 3], opposite = vertices[(k + 2) % 3]
+          const startAngle = Math.atan2(a[1] - opposite[1], a[0] - opposite[0])
+          const endAngle = Math.atan2(b[1] - opposite[1], b[0] - opposite[0])
+          const delta = cycle(endAngle - startAngle + Math.PI) - Math.PI
+          if (!k) c.moveTo(a[0], a[1])
+          c.arc(opposite[0], opposite[1], Math.hypot(a[0] - opposite[0], a[1] - opposite[1]), startAngle, startAngle + delta, delta < 0)
+        }
+        c.closePath()
       }
-      c.closePath(); this.paint(this.gradient(rx - radius, ry - radius, radius * 2, radius * 2, this.p.pistons), '#252c2e', 2)
+      c.save(); c.translate(9, 11); rotorPath()
+      c.fillStyle = mix(this.p.pistons, '#11191e', .58); c.strokeStyle = '#10171c'; c.lineWidth = 2
+      c.fill(); c.stroke(); c.restore()
+      rotorPath(); this.paint(this.gradient(rx - radius, ry - radius, radius * 1.3, radius * 1.6, mix(this.p.pistons, '#e5e2cc', .18)), '#222a2c', 2.5)
+      c.save(); rotorPath(); c.clip()
+      this.line([[rx - radius, ry - radius * .62], [rx + radius, ry - radius * .62]], 'rgba(255,255,255,.34)', 1.5)
+      this.line([[rx - radius * .94, ry + radius * .66], [rx + radius * .94, ry + radius * .66]], 'rgba(8,14,18,.48)', 2)
+      c.restore()
       for (const [vx, vy] of vertices) {
         this.circle(vx, vy, 3.3, '#ecebd8', '#5d655c', .9)
         const dx = vx - rx, dy = vy - ry
@@ -677,6 +899,19 @@ export class EngineRenderer {
     this.pipe(() => { c.moveTo(742, 137); c.quadraticCurveTo(786, 136, 786, 189) }, 13, this.p.steel)
     this.sump(274, 489, 470, 31)
     this.timing(244, 256, 441, .67)
+    this.fuelRail(302, 710, 203, n)
+  }
+
+  private fuelRail(left: number, right: number, y: number, count: number): void {
+    const fuel = this.build.parts.fuelSystem
+    if (!fuel || fuel === 'stock') return
+    const color = fuel === 'flex' ? '#c58b3b' : fuel === '1000' ? '#4e9cb5' : '#6aa37d'
+    const n = Math.max(2, Math.min(12, count))
+    this.pipe(() => { const c = this.ctx!; c.moveTo(left, y); c.lineTo(right, y) }, fuel === '1000' ? 4 : 2.5, color, false)
+    for (let i = 0; i < n; i++) {
+      const x = left + (right - left) * i / Math.max(1, n - 1)
+      this.rect(x - 3, y - 4, 6, 11, 2, this.gradient(x - 3, y - 4, 6, 0, color), '#233039', .7)
+    }
   }
 
   private induction(engine: EngineSpec, performance: Performance): string {
@@ -712,15 +947,20 @@ export class EngineRenderer {
     this.circle(921, 514, 12, '#0e151b', '#938b93', 2)
     if (induction !== 'na') {
       const count = induction === 'quad' ? 4 : induction === 'twin' || induction === 'compound' ? 2 : 1
+      const selectedTurboSize = this.build.parts.turbo
+      const stockSize = count === 4 ? 34 : count === 2 ? 42 : 46
+      const requestedScale = selectedTurboSize === '44mm' ? .74 : selectedTurboSize === '50mm' ? .84 : selectedTurboSize === '56mm' ? .92 : selectedTurboSize === '62mm' ? 1 : selectedTurboSize === '70mm' ? 1.06 : selectedTurboSize === '80mm' ? 1.12 : selectedTurboSize === '88mm' ? 1.18 : selectedTurboSize === '100mm' ? 1.24 : 1
+      const sizeScale = Math.min(1.08, Math.max(.78, requestedScale))
+      const turboSize = stockSize * sizeScale
       if (count === 4) {
-        this.turbo(831, 215, 33, color, 0)
-        this.turbo(912, 220, 29, color, .4)
-        this.turbo(830, 353, 38, color, .7)
-        this.turbo(917, 347, 30, color, 1.2)
+        this.turbo(831, 215, 33 * sizeScale, color, 0)
+        this.turbo(912, 220, 29 * sizeScale, color, .4)
+        this.turbo(830, 353, 38 * sizeScale, color, .7)
+        this.turbo(917, 347, 30 * sizeScale, color, 1.2)
         this.pipe(() => { c.moveTo(905, 247); c.bezierCurveTo(940, 260, 946, 298, 923, 321) }, 13, color)
       } else {
-        this.turbo(842, 245, count === 1 ? 48 : 43, color, 0)
-        if (count === 2) this.turbo(844, 382, induction === 'compound' ? 47 : 43, color, .7)
+        this.turbo(842, 245, (count === 1 ? turboSize : 43) * (count === 1 ? 1 : sizeScale), color, 0)
+        if (count === 2) this.turbo(844, 382, (induction === 'compound' ? 47 : 43) * sizeScale, color, .7)
         else this.pulley(843, 382, 32, this.phase * .6, color)
       }
       this.pipe(() => { c.moveTo(862, 195); c.bezierCurveTo(870, 171, 880, 161, 884, 140) }, 9, color)
@@ -741,16 +981,41 @@ export class EngineRenderer {
     }
   }
 
+  private focusedExhaustPort(kind: 'inline' | 'banked' | 'rotary'): void {
+    const c = this.ctx!, hot = clamp((this.state.egt - 450) / 650)
+    const positions = {
+      inline: [748, 790, 248],
+      banked: [680, 842, 420],
+      rotary: [758, 822, 367],
+    } as const
+    const [root, outlet, y] = positions[kind]
+    const material = mix(this.p.steel, '#d58e42', hot * .72)
+    this.pipe(() => { c.moveTo(root, y); c.lineTo(outlet, y) }, 14, material)
+    this.clampRing(outlet - 9, y, Math.PI / 2, 14)
+    this.circle(outlet, y, 7, '#273139', '#8d999e', 1)
+    this.circle(outlet, y, 3.5, '#090f13', '#c3cbc9', .8)
+  }
+
+  private focusedExhaustFlash(kind: 'inline' | 'banked' | 'rotary'): void {
+    if (!this.active || this.state.flame <= 0) return
+    const outlets = { inline: [790, 248], banked: [842, 420], rotary: [822, 367] } as const
+    const [x, y] = outlets[kind]
+    this.flame(x + 1, y, 0, this.state.flame, true)
+  }
+
   private turbo(x: number, y: number, r: number, color: string, offset: number): void {
     const c = this.ctx!
     c.save(); c.translate(x, y)
-    c.beginPath(); c.moveTo(-r * .9, -r * .19)
-    c.bezierCurveTo(-r * 1.25, -r * 1.16, r * .23, -r * 1.5, r * .89, -r * .65)
-    c.bezierCurveTo(r * 1.66, r * .29, r * .75, r * 1.3, -r * .17, r * 1.12)
-    c.bezierCurveTo(-r * .88, r * .96, -r * 1.1, r * .46, -r * .9, -r * .19)
-    this.paint(this.gradient(-r, -r, r * 2, r * 2, this.p.turbo), '#33424b', 2)
-    this.rect(-r * .9, -r * 1.1, r * .72, r * .4, 5, this.gradient(-r, -r, r, 0, this.p.turbo))
-    this.circle(0, 0, r * .79, '#29343e', '#e0e4e0', 3)
+    const housing = this.svgImage('turbo-housing')
+    if (housing?.complete && housing.naturalWidth) c.drawImage(housing, -r, -r, r * 2, r * 2)
+    else {
+      c.beginPath(); c.moveTo(-r * .9, -r * .19)
+      c.bezierCurveTo(-r * 1.25, -r * 1.16, r * .23, -r * 1.5, r * .89, -r * .65)
+      c.bezierCurveTo(r * 1.66, r * .29, r * .75, r * 1.3, -r * .17, r * 1.12)
+      c.bezierCurveTo(-r * .88, r * .96, -r * 1.1, r * .46, -r * .9, -r * .19)
+      this.paint(this.gradient(-r, -r, r * 2, r * 2, this.p.turbo), '#33424b', 2)
+      this.rect(-r * .9, -r * 1.1, r * .72, r * .4, 5, this.gradient(-r, -r, r, 0, this.p.turbo))
+    }
     this.circle(0, 0, r * .68, this.gradient(-r * .6, -r * .6, r, r, '#51606d'), '#1b262e', 1)
     c.save(); c.rotate(this.reduced || !this.active ? offset : this.phase * (1.6 + this.state.boost * .2) + offset)
     for (let i = 0; i < 12; i++) {
@@ -766,9 +1031,26 @@ export class EngineRenderer {
     c.restore()
   }
 
+  private svgImage(name: string): HTMLImageElement | undefined {
+    const found = this.componentSvg.get(name)
+    if (found) return found
+    if (typeof Image === 'undefined') return undefined
+    const image = new Image()
+    image.onload = () => { this.lastFrameKey = null }
+    image.src = `/mini-apps/22-engine/assets/${name}.svg`
+    this.componentSvg.set(name, image)
+    return image
+  }
+
   private filter(x: number, y: number, r: number, angle: number): void {
     const c = this.ctx!
     c.save(); c.translate(x, y); c.rotate(angle)
+    const filter = this.svgImage('air-filter')
+    if (filter?.complete && filter.naturalWidth) {
+      c.drawImage(filter, -r * 1.65, -r * 1.15, r * 3.3, r * 2.3)
+      c.restore()
+      return
+    }
     c.beginPath(); c.moveTo(-r * .72, r * .6); c.lineTo(-r, -r * .65)
     c.quadraticCurveTo(0, -r * .98, r, -r * .65); c.lineTo(r * .72, r * .6); c.closePath()
     this.paint(this.gradient(-r, 0, r * 2, 0, this.p.cover), '#4a2e30', 1.5)
@@ -795,10 +1077,10 @@ export class EngineRenderer {
     this.paint('#fff1d5', null); c.restore()
   }
 
-  private nitrous(): void {
+  private nitrous(compact = false): void {
     const c = this.ctx!
     const hasKit = Object.entries(this.build.parts).some(([key, value]) => /nos|nitrous/i.test(key) && !/none|stock|off|^$/.test(value))
-    if (hasKit || this.state.nosActive || this.state.purge > 0) {
+    if (!compact && (hasKit || this.state.nosActive || this.state.purge > 0)) {
       this.rect(49, 368, 29, 114, 13, this.gradient(49, 368, 29, 0, '#185fbb'), '#203a55', 1.6)
       this.rect(47, 404, 33, 25, 2, '#d7e0e2', '#7a8e97', .8)
       this.line([[54, 409], [72, 409]], '#4e6b85', 1.4)
@@ -817,7 +1099,7 @@ export class EngineRenderer {
       c.globalAlpha = strength * (1 - t) * .38
       const x = 281 + t * 34 + Math.sin(i * 7.31) * t * 12
       const y = 131 - t * 68 + Math.cos(i * 2.7) * t * 8
-      this.circle(x, y, 2 + t * 8, this.light ? '#8cb3ce' : '#d2efff', null)
+      this.circle(x, y, 2 + t * 8, '#d2efff', null)
     }
     c.restore()
   }

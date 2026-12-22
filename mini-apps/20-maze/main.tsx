@@ -80,8 +80,6 @@ function App() {
   const settingsDetails = useRef<HTMLDetailsElement>(null)
   const codeDetails = useRef<HTMLDetailsElement>(null)
   const pressed = useRef(new Set<Direction>())
-  const hold = useRef(0)
-  const clockTick = useRef(0)
   const padPointer = useRef<number | null>(null)
   const padDirection = useRef<Direction | null>(null)
   const exitDistances = useRef({ maze: attempt.maze, values: distances(attempt.maze, attempt.maze.exit) })
@@ -89,7 +87,7 @@ function App() {
 
   function commit(next: Attempt) { live.current = next; setAttempt(next) }
   function silence() { audio.current.suspend(); setAudioState(audio.current.state) }
-  function clearInput() { pressed.current.clear(); padDirection.current = null; padPointer.current = null; hold.current = 0; setStick({ x: 0, y: 0 }) }
+  function clearInput() { pressed.current.clear(); padDirection.current = null; padPointer.current = null; setStick({ x: 0, y: 0 }) }
   function pause() {
     clearInput()
     if (live.current.state === 'playing') { const next = { ...live.current, state: 'paused' as const }; commit(next); save(next) }
@@ -170,7 +168,7 @@ function App() {
       const direction = keyDirections[event.key] ?? keyDirections[event.key.toLowerCase()]
       if (direction) {
         event.preventDefault()
-        if (!pressed.current.has(direction)) { pressed.current.add(direction); hold.current = -.2; actions.current.step(direction) }
+        if (!pressed.current.has(direction)) { pressed.current.add(direction); actions.current.step(direction) }
       } else if (event.code === 'Space' && !(event.target instanceof HTMLButtonElement)) {
         event.preventDefault(); if (!event.repeat) actions.current.placeMark()
       }
@@ -191,11 +189,8 @@ function App() {
   useAnimation((dt, time) => {
     const current = live.current
     if (current.state === 'playing') {
-      current.elapsed += dt; clockTick.current += dt
-      const direction = padDirection.current ?? Array.from(pressed.current).at(-1)
-      hold.current += dt
-      if (direction && hold.current > .145) { hold.current = 0; step(direction) }
-      if (clockTick.current >= .25) { clockTick.current = 0; setAttempt({ ...live.current }) }
+      current.elapsed += dt
+      if (Math.floor(current.elapsed * 4) !== Math.floor((current.elapsed - dt) * 4)) setAttempt({ ...live.current })
       if (exitDistances.current.maze !== current.maze) exitDistances.current = { maze: current.maze, values: distances(current.maze, current.maze.exit) }
       audio.current.guidance(exitDistances.current.values[indexOf(current.maze, live.current.player)], soundRef.current && guidanceRef.current)
     }
@@ -208,7 +203,7 @@ function App() {
     const length = Math.hypot(dx, dy), scale = Math.min(1, 31 / Math.max(1, length))
     setStick({ x: dx * scale, y: dy * scale })
     const direction: Direction | null = length < 13 ? null : Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 'right' : 'left' : dy > 0 ? 'down' : 'up'
-    if (direction !== padDirection.current || immediate) { padDirection.current = direction; hold.current = -.14; if (direction) step(direction) }
+    if (direction !== padDirection.current || immediate) { padDirection.current = direction; if (direction) step(direction) }
   }
   const { settings, maze, state, steps, elapsed, marks } = attempt
   const currentMark = marks.find(m => m.x === attempt.player.x && m.y === attempt.player.y)

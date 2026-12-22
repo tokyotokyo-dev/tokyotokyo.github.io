@@ -14,6 +14,7 @@ export class EngineAudio {
   private context: AudioContext | null = null
   private graph: Graph | null = null
   private nodes = new Set<AudioNode>()
+  private worklets = new Set<AudioWorkletNode>()
   private sources = new Set<AudioScheduledSourceNode>()
   private hits = new Set<() => void>()
   private pending: Promise<boolean> | null = null
@@ -47,7 +48,7 @@ export class EngineAudio {
         // Resume inside the user gesture, before fetching the worklet module.
         await ctx.resume()
         const graph = await this.createGraph(ctx)
-        if (this.disposed || this.context !== ctx) { this.release(); return false }
+        if (!graph || this.disposed || this.context !== ctx) { this.release(); return false }
         this.graph = graph
         this.profile = ''
       }
@@ -75,8 +76,9 @@ export class EngineAudio {
 
   private keep<T extends AudioNode>(node: T): T { this.nodes.add(node); return node }
 
-  private async createGraph(ctx: AudioContext): Promise<Graph> {
+  private async createGraph(ctx: AudioContext): Promise<Graph | null> {
     await ctx.audioWorklet.addModule(processorUrl)
+    if (this.disposed || this.context !== ctx || ctx.state === 'closed') return null
     const gain = (target: AudioNode, level = 0) => {
       const node = this.keep(ctx.createGain()); node.gain.value = level; node.connect(target); return node
     }
@@ -93,6 +95,7 @@ export class EngineAudio {
     const shelf = filter(bus, 'highshelf', 1800); shelf.gain.value = -4
     const exhaust = filter(shelf, 'lowpass', 1500, .6)
     const engine = this.keep(new AudioWorkletNode(ctx, 'engine-combustion', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1] }))
+    this.worklets.add(engine)
     engine.connect(filter(exhaust, 'highpass', 38, .55))
     engine.onprocessorerror = () => { this.silence(); this.release() }
     const intake = gain(bus), intakeFilter = filter(filter(intake, 'lowpass', 1350), 'highpass', 260)
@@ -211,10 +214,14 @@ export class EngineAudio {
   private release(): void {
     if (this.suspendTimer !== null) { clearTimeout(this.suspendTimer); this.suspendTimer = null }
     this.silence()
-    if (this.graph) { this.graph.engine.port.postMessage({ type: 'dispose' }); this.graph.engine.port.close(); this.graph.engine.onprocessorerror = null }
+    for (const worklet of this.worklets) {
+      worklet.onprocessorerror = null
+      try { worklet.port.postMessage({ type: 'dispose' }) } catch {}
+      try { worklet.port.close() } catch {}
+    }
     for (const source of this.sources) { source.onended = null; try { source.stop() } catch {} }
     for (const node of this.nodes) node.disconnect()
-    this.sources.clear(); this.nodes.clear(); this.graph = null
+    this.sources.clear(); this.nodes.clear(); this.worklets.clear(); this.graph = null
     const ctx = this.context; this.context = null
     if (ctx && ctx.state !== 'closed') void ctx.close().catch(() => {})
     this.nextPop = 0; this.nextSurge = 0; this.profile = ''

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
 import { ACHIEVEMENTS, CATEGORIES, ENGINES, FINISHES, FINISH_TARGETS, defaultTune, estimate, getPart } from './data'
 import type { ActionResult, Build, DynoPoint, EngineSpec, Language, Pair, RunKind, Simulator, Tune } from './types'
 import './panels.css'
@@ -33,8 +33,18 @@ const runs: { kind: RunKind; label: Pair; description: Pair }[] = [
 function Tabs<T extends string>({ items, value, onSelect, lang, label }: {
   items: Choice<T>[]; value: T; onSelect: (id: T) => void; lang: Language; label: string
 }) {
-  return <nav className="ew-tabs" aria-label={label}>{items.map(item => <button key={item.id} type="button"
-    aria-pressed={value === item.id} onClick={() => onSelect(item.id)}>{item.label[lang === 'ru' ? 0 : 1]}</button>)}</nav>
+  const buttons = useRef<Array<HTMLButtonElement | null>>([])
+  const moveFocus = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    const direction = ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 0
+    const target = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+      : direction ? (index + direction + items.length) % items.length : -1
+    if (target < 0) return
+    event.preventDefault()
+    onSelect(items[target].id)
+    buttons.current[target]?.focus()
+  }
+  return <nav className="ew-tabs" aria-label={label}>{items.map((item, index) => <button key={item.id} ref={element => { buttons.current[index] = element }} type="button"
+    aria-pressed={value === item.id} onKeyDown={event => moveFocus(event, index)} onClick={() => onSelect(item.id)}>{item.label[lang === 'ru' ? 0 : 1]}</button>)}</nav>
 }
 
 function Slider({ label, value, min, max, step = 1, display, hint, warning, disabled, onChange }: {
@@ -145,7 +155,7 @@ function DynoChart({ points, redline, lang }: { points: DynoPoint[]; redline: nu
     {points.length > 0 ? <><Slider label={t('Точка замера', 'Measurement point')} min={0} max={points.length - 1} value={sample}
       display={`${Math.min(sample + 1, points.length)} / ${points.length}`} onChange={setSample} />
       <p className="ew-readout">{Math.round(selected.rpm)} {t('об/мин', 'rpm')} · {Math.round(selected.hp)} {t('л.с.', 'hp')} · {Math.round(selected.torque)} {t('Н·м', 'Nm')} · {selected.boost.toFixed(2)} {t('бар', 'bar')}</p></>
-      : <p className="ew-empty">{t('Выполните замер: здесь появится измеренная кривая.', 'Run a pull to plot the measured curve here.')}</p>}
+      : <p className="ew-empty" role="status">{t('Выполните замер: здесь появится измеренная кривая.', 'Run a pull to plot the measured curve here.')}</p>}
   </figure>
 }
 
@@ -183,7 +193,7 @@ export function WorkPanel({ panel, sim, lang, onChange, onClose }: PanelProps) {
   const baseAfr = defaultTune(sim.engine).fuel
   const perform = (action: () => ActionResult | void) => {
     const response = action()
-    setResult(null)
+    setResult(response ?? null)
     onChange()
     return response
   }
@@ -208,9 +218,9 @@ export function WorkPanel({ panel, sim, lang, onChange, onClose }: PanelProps) {
     content = <>
       <div className="ew-catalogue-tools"><Tabs items={engineFilters} value={filter} onSelect={setFilter} lang={lang} label={t('Тип двигателя', 'Engine type')} />
         <label className="ew-search"><span>{t('Поиск двигателя', 'Find an engine')}</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t('Название или код', 'Name or code')} /></label></div>
-      <p className="ew-note">{engines.length} / {ENGINES.length} · {t('Паспортная мощность без улучшений', 'Factory power before upgrades')}</p>
-      <p className="ew-note">{t('Бензиновая модель топлива используется только как настройка симуляции, когда карточка двигателя не указывает тип топлива.', 'The petrol fuel model is used only by the simulator when an engine card does not specify its fuel type.')}</p>
-      {!engines.length && <div className="ew-empty"><p>{t('Двигатель не найден. Измените запрос или фильтр.', 'No engines match. Change the search or filter.')}</p><button type="button" onClick={() => { setQuery(''); setFilter('all') }}>{t('Сбросить поиск', 'Clear search')}</button></div>}
+      <p className="ew-note" role="status" aria-live="polite" aria-atomic="true">{engines.length} / {ENGINES.length} · {t('Паспортная мощность без улучшений', 'Factory power before upgrades')}</p>
+      <p className="ew-note">{t('Для моделей без указанного топлива симулятор использует бензиновый профиль.', 'Unlabelled engine entries use a petrol simulator profile.')}</p>
+      {!engines.length && <div className="ew-empty" role="status"><p>{t('Двигатель не найден. Измените запрос или фильтр.', 'No engines match. Change the search or filter.')}</p><button type="button" onClick={() => { setQuery(''); setFilter('all') }}>{t('Сбросить поиск', 'Clear search')}</button></div>}
       <div className="ew-engine-list">{engines.map(engine => {
         const owned = sim.save.owned.includes(engine.id)
         const equipped = sim.engine.id === engine.id
@@ -278,7 +288,7 @@ export function WorkPanel({ panel, sim, lang, onChange, onClose }: PanelProps) {
         <button type="button" disabled={sim.build.nos >= 100 || busy || sim.input.nos || sim.save.cash < refillPrice} onClick={() => perform(() => sim.refill())}>{t('Заправить баллон', 'Refill bottle')} · {credits(refillPrice)}</button>
       </section>}
       {buildTab === 'sell' && <section><h3>{t('Купленные детали', 'Owned parts')}</h3><p className="ew-note">{t('Возврат: 50% цены. Проданная установленная деталь заменяется штатной.', 'Returns 50% of the price. Selling an installed part restores its stock replacement.')}</p>
-        {!CATEGORIES.some(item => item.parts.some(part => part.price > 0 && ownsPart(item.id, part.id))) && <p className="ew-empty">{t('Нет купленных деталей для продажи.', 'There are no purchased parts to sell.')}</p>}
+        {!CATEGORIES.some(item => item.parts.some(part => part.price > 0 && ownsPart(item.id, part.id))) && <p className="ew-empty" role="status">{t('Нет купленных деталей для продажи.', 'There are no purchased parts to sell.')}</p>}
         {CATEGORIES.flatMap(item => item.parts.filter(part => part.price > 0 && ownsPart(item.id, part.id)).map(part => <article className="ew-list-row" key={`${item.id}-${part.id}`}>
           <div className="ew-row-copy"><h4>{part.name[index]}</h4><p>{item.name[index]}{sim.build.parts[item.id] === part.id ? ` · ${t('установлено', 'installed')}` : ''}</p></div>
           <button type="button" disabled={!canModify} onClick={() => perform(() => sim.sellPart(item.id, part.id))}>{t('Продать', 'Sell')} · +{credits(Math.floor(part.price * 0.5))}</button>
@@ -333,7 +343,7 @@ export function WorkPanel({ panel, sim, lang, onChange, onClose }: PanelProps) {
       {dynoTab === 'pull' && <>
         <div className="ew-section-heading"><div><h3>{sim.engine.name} {sim.engine.code}</h3><p className="ew-note">{t('Полный газ до отсечки. Измерение и награда сохраняются после завершения.', 'Full throttle to the limiter. The measurement and reward are saved on completion.')}</p></div>
           <button type="button" className="ew-primary" disabled={!canRun} onClick={() => perform(() => sim.startDyno())}>{sim.state.dyno ? `${t('Замер', 'Measuring')} ${number(sim.state.dynoProgress * 100)}%` : t('Запустить замер', 'Run dyno pull')}</button></div>
-        {sim.state.dyno && <progress className="ew-progress" max="1" value={sim.state.dynoProgress} aria-label={t('Прогресс замера', 'Dyno progress')} />}
+        {sim.state.dyno && <progress className="ew-progress" max="1" value={sim.state.dynoProgress} aria-label={t('Прогресс замера', 'Dyno progress')} aria-valuetext={`${number(sim.state.dynoProgress * 100)}%`} />}
         {sim.state.mode !== 'running' && <p className="ew-note">{t('Сначала запустите двигатель основными органами управления.', 'Start the engine with the main controls first.')}</p>}
         {sim.state.paused && <p className="ew-note">{t('Снимите паузу перед испытанием.', 'Resume the simulation before testing.')}</p>}
         {sim.state.cooldown > 0 && <p className="ew-note">{t('Следующий замер через', 'Next test in')} {number(Math.ceil(sim.state.cooldown))} {t('с', 's')}</p>}
@@ -345,7 +355,7 @@ export function WorkPanel({ panel, sim, lang, onChange, onClose }: PanelProps) {
           <button type="button" onClick={() => download(['rpm,hp,torque_nm,boost_bar', ...last.points.map(point => `${point.rpm},${point.hp},${point.torque},${point.boost}`)].join('\n'), `engine-lab-dyno-${last.date}.csv`, 'text/csv;charset=utf-8')}>{t('Скачать точки CSV', 'Download points as CSV')}</button>
         </section>}
         <section><h3>{t('Личные рекорды стенда', 'Personal dyno records')}</h3>
-          {!Object.keys(sim.save.bestDyno).length && <p className="ew-empty">{t('Пока нет завершённых замеров.', 'No completed pulls yet.')}</p>}
+          {!Object.keys(sim.save.bestDyno).length && <p className="ew-empty" role="status">{t('Пока нет завершённых замеров.', 'No completed pulls yet.')}</p>}
           {ENGINES.filter(engine => sim.save.bestDyno[engine.id] > 0).sort((a, b) => sim.save.bestDyno[b.id] - sim.save.bestDyno[a.id]).map(engine => <div className="ew-record-row" key={engine.id}><span>{engine.name} {engine.code}</span><strong>{number(sim.save.bestDyno[engine.id])} {hp}</strong></div>)}
         </section>
       </>}
@@ -388,7 +398,8 @@ export function WorkPanel({ panel, sim, lang, onChange, onClose }: PanelProps) {
       }}><label className="ew-field">{t('Название сборки', 'Build name')}<input value={buildName} maxLength={40} placeholder={t('Например, уличный турбо', 'For example, street turbo')} onChange={event => setBuildName(event.target.value)} /></label>
         <button type="submit" disabled={!buildName.trim() || sim.save.garage.length >= 24 || busy}>{t('Сохранить сборку', 'Save build')}</button></form>
       <p className="ew-note">{sim.save.garage.length} / 24 · {t('Сохраняются двигатель, детали, окраска и настройки.', 'Saves the engine, parts, finishes and tuning.')}</p>
-      {!sim.save.garage.length && <p className="ew-empty">{t('Гараж пуст. Дайте текущей сборке название и сохраните её.', 'The garage is empty. Name the current build and save it.')}</p>}
+      {!sim.save.garage.length && <p className="ew-empty" role="status">{t('Гараж пуст. Дайте текущей сборке название и сохраните её.', 'The garage is empty. Name the current build and save it.')}</p>}
+      {sim.save.garage.length >= 24 && <p className="ew-note" role="status">{t('Гараж заполнен. Удалите сборку, чтобы сохранить новую.', 'The garage is full. Delete a build before saving another.')}</p>}
       {sim.save.garage.map(saved => {
         const engine = ENGINES.find(item => item.id === saved.engineId)
         return <article className="ew-garage-row" key={saved.id}><div className="ew-row-copy"><h3>{saved.name}</h3><p>{engine?.name} {engine?.code} · ≈ {number(saved.hp)} {hp}</p><small>{new Date(saved.created).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-US')}</small></div>
@@ -397,6 +408,7 @@ export function WorkPanel({ panel, sim, lang, onChange, onClose }: PanelProps) {
               const text = sim.exportBuild(saved.id)
               setTransfer(text)
               download(text, `engine-lab-build-${saved.id}.json`, 'application/json')
+              setResult({ ok: true, message: ['Сборка подготовлена к скачиванию и вставлена в поле JSON.', 'Build is ready to download and has been copied into the JSON field.'] })
               onChange()
             }}>{t('Экспорт', 'Export')}</button>
             {deleteId === saved.id ? <><button type="button" className="ew-danger" onClick={() => { perform(() => sim.deleteBuild(saved.id)); setDeleteId(null) }}>{t('Подтвердить удаление', 'Confirm delete')}</button><button type="button" onClick={() => setDeleteId(null)}>{t('Отмена', 'Cancel')}</button></>
@@ -406,7 +418,7 @@ export function WorkPanel({ panel, sim, lang, onChange, onClose }: PanelProps) {
       <section className="ew-transfer"><h3>{t('Перенести сборку', 'Transfer a build')}</h3>
         <label className="ew-field">{t('Конфигурация JSON', 'Build JSON')}<textarea value={transfer} onChange={event => setTransfer(event.target.value)} spellCheck={false} rows={5} placeholder={t('Вставьте экспортированную конфигурацию или откройте JSON-файл.', 'Paste an exported build or open a JSON file.')} /></label>
         <div className="ew-actions"><button type="button" disabled={!transfer.trim() || busy || fileBusy} onClick={() => perform(() => sim.importBuild(transfer))}>{t('Импортировать', 'Import build')}</button>
-          <label className="ew-file-label">{fileBusy ? t('Чтение файла…', 'Reading file…') : t('Открыть JSON-файл', 'Open JSON file')}<input ref={fileInput} type="file" accept=".json,application/json" disabled={fileBusy || busy} onChange={async event => {
+          <label className="ew-file-label" aria-busy={fileBusy}>{fileBusy ? t('Чтение файла…', 'Reading file…') : t('Открыть JSON-файл', 'Open JSON file')}<input ref={fileInput} type="file" accept=".json,application/json" disabled={fileBusy || busy} onChange={async event => {
             const file = event.target.files?.[0]
             if (!file) return
             setFileBusy(true)
@@ -443,8 +455,8 @@ export function WorkPanel({ panel, sim, lang, onChange, onClose }: PanelProps) {
   return <section className="engine-work" aria-labelledby={headingId}>
     <header className="ew-header"><div><h2 id={headingId}>{titles[panel][index]}</h2><p>{sim.engine.name} {sim.engine.code}</p></div>
       <button type="button" className="ew-close" onClick={onClose} aria-label={t('Закрыть панель и вернуться к двигателю', 'Close panel and return to engine')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>
-    <div className="ew-body">{notice && <p className={`ew-notice${result?.ok === false ? ' ew-error' : ''}`} role="status">{notice[index]}</p>}
-      {sim.storageError && <p className="ew-notice ew-error" role="status">{t('Браузер не сохранил прогресс. Экспортируйте сборку из гаража.', 'The browser could not save progress. Export your build from the garage.')}</p>}
+    <div className="ew-body" role="region" aria-label={t('Содержимое панели', 'Panel content')} tabIndex={0}>{notice && <p className={`ew-notice${result?.ok === false ? ' ew-error' : ''}`} role={result?.ok === false ? 'alert' : 'status'}>{notice[index]}</p>}
+      {sim.storageError && <p className="ew-notice ew-error" role="alert">{t('Браузер не сохранил прогресс. Экспортируйте сборку из гаража.', 'The browser could not save progress. Export your build from the garage.')}</p>}
       {content}
     </div>
   </section>

@@ -112,8 +112,16 @@ try {
   const settings = { seed: Number(await game.getAttribute('data-seed')), size: await game.getAttribute('data-size'), branches: await game.getAttribute('data-branches') }
   const maze = generateMaze(settings), route = findRoute(maze)
   const keyBetween = (a, b) => b.x > a.x ? 'ArrowRight' : b.x < a.x ? 'ArrowLeft' : b.y > a.y ? 'ArrowDown' : 'ArrowUp'
-  await page.keyboard.press(keyBetween(route[0], route[1]))
-  assert.equal(await game.getAttribute('data-steps'), '1')
+  const heldDirection = keyBetween(route[0], route[1])
+  const stepsBeforeHold = Number(await game.getAttribute('data-steps'))
+  await page.keyboard.down(heldDirection)
+  await page.waitForTimeout(30)
+  const stepsAfterPress = Number(await game.getAttribute('data-steps'))
+  assert.equal(stepsAfterPress, stepsBeforeHold + 1, 'A new key press produces exactly one immediate step')
+  await page.waitForTimeout(700)
+  assert.equal(Number(await game.getAttribute('data-steps')), stepsAfterPress, 'Holding a direction cannot trigger automatic multi-cell movement')
+  await page.keyboard.up(heldDirection)
+  results.scenarios.push('Held keyboard direction stays at one step; no timed repeat')
   // Sample the rendered surface, independently choosing floor centres hidden by a wall.
   const occlusionSamples = maze.walls.flatMap((wall, i) => {
     const p = { x: i % maze.width, y: Math.floor(i / maze.width) }
@@ -133,6 +141,26 @@ try {
   }, occlusionSamples)
   assert(darkPixels.length > 0, 'Have a real wall-occluded floor to sample')
   assert(darkPixels.every(p => Math.max(...p.rgb) <= 14), `Occluded floors stay dark: ${JSON.stringify(darkPixels)}`)
+  const watcherCell = await page.locator('canvas').getAttribute('data-watcher-cell')
+  assert.notEqual(watcherCell, null, 'A watcher is placed on a visible floor cell')
+  const watcherPixel = await page.locator('canvas').evaluate((el, probe) => {
+    const rect = el.getBoundingClientRect(), dpr = el.width / rect.width
+    const cell = Math.max(42, Math.min(112, rect.width / 6.2, rect.height / 6.5))
+    const player = { x: Number(document.querySelector('.maze-app').dataset.playerX), y: Number(document.querySelector('.maze-app').dataset.playerY) }
+    const x = Math.round((rect.width / 2 + (probe.x - player.x) * cell) * dpr)
+    const y = Math.round((rect.height / 2 + (probe.y - player.y) * cell) * dpr)
+    return Array.from(el.getContext('2d').getImageData(x, y, 1, 1).data).slice(0, 3)
+  }, { x: Number(watcherCell) % maze.width, y: Math.floor(Number(watcherCell) / maze.width) })
+  assert(Math.max(...watcherPixel) < 40, `Watcher body is visible over the lit floor: ${JSON.stringify(watcherPixel)}`)
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.waitForTimeout(80)
+  const detailPixels = await page.locator('canvas').evaluate(el => {
+    const r = el.getBoundingClientRect(), dpr = el.width / r.width
+    const point = (x, y) => Array.from(el.getContext('2d').getImageData(Math.round(x * dpr), Math.round(y * dpr), 1, 1).data).slice(0, 3)
+    return { outsideMap: [point(r.width * .05, r.height * .5), point(r.width * .95, r.height * .5), point(r.width * .5, r.height * .05), point(r.width * .5, r.height * .95)] }
+  })
+  assert(detailPixels.outsideMap.flat().some(channel => channel > 14), `Peripheral environment must have visible detail: ${JSON.stringify(detailPixels)}`)
+  results.scenarios.push({ outsideMapDetail: detailPixels.outsideMap, hiddenFloorsRemainDark: darkPixels.map(p => p.rgb), watcherCell, watcherPixel })
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 })
     await page.screenshot({ path: resolve(here, `playing-${width}.png`), fullPage: true })

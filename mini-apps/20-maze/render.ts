@@ -46,9 +46,61 @@ export function renderScene(canvas: HTMLCanvasElement, scene: Scene, time: numbe
   const origin = { x: player.x + .5, y: player.y + .5 }
   const center = complete ? { x: maze.width / 2, y: maze.height / 2 } : origin
   const ox = w / 2 - center.x * cell, oy = h / 2 - center.y * cell
+  if (!complete) {
+    // Draw four explicit bands around the map. The map rectangle is never touched,
+    // keeping occluded cells exactly as dark as the maze renderer makes them.
+    const mapRight = ox + maze.width * cell, mapBottom = oy + maze.height * cell
+    const bands = [
+      { x: 0, y: 0, width: w, height: Math.max(0, oy) },
+      { x: 0, y: Math.max(0, mapBottom), width: w, height: Math.max(0, h - mapBottom) },
+      { x: 0, y: Math.max(0, oy), width: Math.max(0, ox), height: Math.min(h, mapBottom) - Math.max(0, oy) },
+      { x: Math.max(0, mapRight), y: Math.max(0, oy), width: Math.max(0, w - mapRight), height: Math.min(h, mapBottom) - Math.max(0, oy) },
+    ]
+    bands.forEach((band, bandIndex) => {
+      if (band.width <= 0 || band.height <= 0) return
+      ctx.save(); ctx.beginPath(); ctx.rect(band.x, band.y, band.width, band.height); ctx.clip()
+      const centerX = band.x + band.width / 2, centerY = band.y + band.height / 2
+      const haze = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, Math.max(band.width, band.height) * .82)
+      haze.addColorStop(0, 'rgba(58,59,52,.48)'); haze.addColorStop(.7, 'rgba(31,35,34,.3)'); haze.addColorStop(1, 'rgba(8,11,12,.08)')
+      ctx.fillStyle = haze; ctx.fillRect(band.x, band.y, band.width, band.height)
+      // Broad, broken silhouettes suggest close rock faces beyond the playable floor.
+      for (let i = 0; i < 3; i++) {
+        const cx = band.x + band.width * (.18 + i * .34)
+        const cy = band.y + band.height * (.2 + hash(i, bandIndex) * .55)
+        const rw = Math.max(12, band.width * (.12 + hash(i + 8, bandIndex) * .13))
+        const rh = Math.max(30, band.height * (.17 + hash(i + 3, bandIndex) * .2))
+        ctx.globalAlpha = .16 + hash(i, bandIndex + 4) * .08
+        ctx.fillStyle = i % 2 ? '#343831' : '#292f2d'
+        ctx.beginPath(); ctx.moveTo(cx - rw * .5, cy - rh * .42)
+        ctx.lineTo(cx - rw * .38, cy - rh * .5); ctx.lineTo(cx + rw * .42, cy - rh * .44)
+        ctx.lineTo(cx + rw * .5, cy + rh * .26); ctx.lineTo(cx + rw * .32, cy + rh * .5)
+        ctx.lineTo(cx - rw * .46, cy + rh * .43); ctx.closePath(); ctx.fill()
+        ctx.globalAlpha *= .7; ctx.strokeStyle = '#77786b'; ctx.lineWidth = 1.2
+        ctx.beginPath(); ctx.moveTo(cx - rw * .34, cy - rh * .37); ctx.lineTo(cx + rw * .31, cy - rh * .33); ctx.stroke()
+      }
+      for (let i = 0; i < 4; i++) {
+        const y = band.y + band.height * (.2 + i * .22) + Math.sin(i * 2.1 + bandIndex) * 7
+        ctx.globalAlpha = .055 + (i % 2) * .018
+        ctx.strokeStyle = i % 2 ? '#8a8c83' : '#84694c'
+        ctx.lineWidth = 10 + (i % 3) * 8
+        ctx.filter = `blur(${8 + i % 3 * 3}px)`
+        ctx.beginPath(); ctx.moveTo(band.x - 10, y)
+        ctx.bezierCurveTo(band.x + band.width * .25, y - 16, band.x + band.width * .7, y + 18, band.x + band.width + 10, y - 6)
+        ctx.stroke()
+      }
+      ctx.filter = 'none'
+      for (let i = 0; i < 10; i++) {
+        const x = band.x + hash(i * 17 + maze.seed % 71, bandIndex * 3) * band.width
+        const y = band.y + hash(i * 7, i * 23 + maze.seed % 97 + bandIndex) * band.height
+        ctx.globalAlpha = .055 + hash(i, 13) * .04; ctx.fillStyle = i % 4 ? '#8b9088' : '#9a7049'
+        ctx.beginPath(); ctx.ellipse(x, y, 1.5 + hash(i, 9) * 2, 3 + hash(i, 11) * 4, hash(i, 31), 0, Math.PI * 2); ctx.fill()
+      }
+      ctx.restore()
+    })
+    ctx.globalAlpha = 1
+  }
   ctx.save(); ctx.translate(ox, oy); ctx.scale(cell, cell)
-  const flicker = reduced || complete ? 1 : 1 + Math.sin(time * 7.1) * .012 + Math.sin(time * 13.3) * .008
-  const radius = 6.2 * flicker
+  const radius = 6.2
   if (!complete) {
     // Light the face of the first wall hit, separately from floor visibility.
     // The second clip confines this thin surface band to SOLID cells: no floor behind a corner is revealed.
@@ -86,9 +138,31 @@ export function renderScene(canvas: HTMLCanvasElement, scene: Scene, time: numbe
       }
       ctx.globalAlpha = 1
     }
-    const faceLight = ctx.createRadialGradient(origin.x, origin.y, .2, origin.x, origin.y, radius)
-    faceLight.addColorStop(0, 'rgba(223,164,73,.22)'); faceLight.addColorStop(.5, 'rgba(8,15,11,.32)'); faceLight.addColorStop(1, 'rgba(8,11,9,.95)')
+    const faceLight = ctx.createRadialGradient(origin.x, origin.y, .12, origin.x, origin.y, radius)
+    faceLight.addColorStop(0, 'rgba(189,127,49,.34)'); faceLight.addColorStop(.34, 'rgba(56,54,39,.21)'); faceLight.addColorStop(.72, 'rgba(8,15,13,.63)'); faceLight.addColorStop(1, 'rgba(5,8,9,.98)')
     ctx.fillStyle = faceLight; ctx.fillRect(0, 0, maze.width, maze.height); ctx.restore()
+    // Mineral streaks and damp runs are painted only onto wall cells inside the lit mask.
+    ctx.save(); visibility(ctx, maze, origin, radius, .38)
+    for (let y = Math.max(0, Math.floor(origin.y - radius)); y < Math.min(maze.height, origin.y + radius); y++) {
+      for (let x = Math.max(0, Math.floor(origin.x - radius)); x < Math.min(maze.width, origin.x + radius); x++) {
+        if (!maze.walls[y * maze.width + x] || Math.hypot(x + .5 - origin.x, y + .5 - origin.y) > radius) continue
+        const stain = hash(x + maze.seed % 89, y + 41)
+        if (stain < .58) continue
+        ctx.globalAlpha = .07 + stain * .08
+        ctx.strokeStyle = stain > .82 ? '#685143' : '#52605b'
+        ctx.lineWidth = .018 + stain * .014
+        const sx = x + .18 + hash(x + 7, y + 3) * .58
+        const sy = y + .06 + hash(x + 2, y + 9) * .18
+        ctx.beginPath(); ctx.moveTo(sx, sy)
+        ctx.bezierCurveTo(sx + .04, sy + .18, sx - .05, sy + .32, sx + .02, sy + .48 + hash(x, y) * .25)
+        ctx.stroke()
+        if (stain > .9) {
+          ctx.fillStyle = '#1a201d'; ctx.globalAlpha = .22
+          ctx.beginPath(); ctx.ellipse(x + .28 + hash(x, y) * .42, y + .68, .12, .035, -.2, 0, Math.PI * 2); ctx.fill()
+        }
+      }
+    }
+    ctx.restore(); ctx.globalAlpha = 1
   }
   if (!complete) visibility(ctx, maze, origin, radius)
   ctx.fillStyle = '#343631'; ctx.fillRect(0, 0, maze.width, maze.height)
@@ -144,10 +218,35 @@ export function renderScene(canvas: HTMLCanvasElement, scene: Scene, time: numbe
     }
   }
   if (!complete) {
-    const light = ctx.createRadialGradient(origin.x, origin.y, .1, origin.x, origin.y, radius)
-    light.addColorStop(0, 'rgba(245,181,83,.43)'); light.addColorStop(.23, 'rgba(196,135,62,.26)')
-    light.addColorStop(.6, 'rgba(14,20,16,.47)'); light.addColorStop(1, 'rgba(9,12,11,.99)')
+    const light = ctx.createRadialGradient(origin.x - .12, origin.y - .2, .06, origin.x, origin.y, radius)
+    light.addColorStop(0, 'rgba(247,190,105,.52)'); light.addColorStop(.12, 'rgba(183,119,47,.34)')
+    light.addColorStop(.34, 'rgba(62,62,46,.29)'); light.addColorStop(.68, 'rgba(11,19,17,.71)'); light.addColorStop(1, 'rgba(4,7,8,.995)')
     ctx.fillStyle = light; ctx.fillRect(0, 0, maze.width, maze.height)
+    const watcher = maze.walls.flatMap((wall, i) => {
+      if (wall) return []
+      const x = i % maze.width, y = Math.floor(i / maze.width)
+      const distance = Math.hypot(x + .5 - origin.x, y + .5 - origin.y)
+      return distance > 2.2 && distance < radius - 1.2 && hasLineOfSight(maze, origin, { x: x + .5, y: y + .5 }, radius) ? [{ x, y, distance }] : []
+    }).sort((a, b) => a.distance - b.distance)[0]
+    if (watcher) {
+      const sway = reduced ? 0 : Math.sin(time * 1.1 + maze.seed) * .018
+      const wx = watcher.x + .5 + sway, wy = watcher.y + .5
+      ctx.globalAlpha = .86
+      ctx.fillStyle = '#111817'
+      ctx.beginPath()
+      ctx.moveTo(wx - .3, wy + .48); ctx.lineTo(wx - .26, wy + .02)
+      ctx.quadraticCurveTo(wx - .28, wy - .1, wx - .16, wy - .19)
+      ctx.lineTo(wx - .18, wy - .29); ctx.quadraticCurveTo(wx, wy - .48, wx + .18, wy - .28)
+      ctx.lineTo(wx + .15, wy - .17); ctx.quadraticCurveTo(wx + .29, wy - .04, wx + .26, wy + .14)
+      ctx.lineTo(wx + .32, wy + .48); ctx.closePath(); ctx.fill()
+      ctx.globalAlpha = .92; ctx.strokeStyle = '#d1a96b'; ctx.lineWidth = .055
+      ctx.beginPath(); ctx.moveTo(wx - .16, wy - .27); ctx.quadraticCurveTo(wx, wy - .44, wx + .16, wy - .27)
+      ctx.moveTo(wx - .24, wy + .1); ctx.quadraticCurveTo(wx - .29, wy + .3, wx - .25, wy + .43); ctx.stroke()
+      ctx.fillStyle = '#e5b874'; ctx.globalAlpha = .92
+      ctx.beginPath(); ctx.ellipse(wx - .06, wy - .17, .022, .012, 0, 0, Math.PI * 2); ctx.ellipse(wx + .055, wy - .17, .022, .012, 0, 0, Math.PI * 2); ctx.fill()
+      canvas.dataset.watcherCell = String(indexOf(maze, { x: watcher.x, y: watcher.y }))
+      ctx.globalAlpha = 1
+    }
   }
   if (complete) {
     ctx.strokeStyle = '#d9ab68'; ctx.lineWidth = .13; ctx.lineJoin = 'round'; ctx.lineCap = 'round'
@@ -173,11 +272,13 @@ export function renderScene(canvas: HTMLCanvasElement, scene: Scene, time: numbe
     ctx.arc(0, -.1, .21, Math.PI, 0); ctx.lineTo(.21, .25); ctx.stroke()
     ctx.fillStyle = '#c9f9e2'; ctx.fillRect(-.03, .07, .06, .06); ctx.restore()
   }
-  if (!complete && !reduced) for (let i = 0; i < 22; i++) {
-    const x = origin.x + Math.sin(i * 29.4 + time * .065) * 5.5
-    const y = origin.y + Math.cos(i * 71.7 + time * .1) * 5.5
-    ctx.globalAlpha = .18 + (Math.sin(time + i) + 1) * .12
-    ctx.fillStyle = '#d9bb79'; ctx.fillRect(x, y, .018, .018)
+  ctx.globalAlpha = 1
+  // Dust is screen-space atmosphere and cannot reveal the maze's hidden geometry.
+  if (!complete && !reduced) for (let i = 0; i < 16; i++) {
+    const x = w / 2 + Math.sin(i * 29.4 + time * (.04 + i % 3 * .008)) * Math.min(w, h) * .28
+    const y = h / 2 + Math.cos(i * 71.7 + time * (.06 + i % 4 * .006)) * Math.min(w, h) * .28
+    ctx.globalAlpha = .045 + (Math.sin(time * .7 + i * 1.7) + 1) * .035
+    ctx.fillStyle = i % 4 === 0 ? '#c49655' : '#89908a'; ctx.beginPath(); ctx.arc(x, y, 1 + i % 3, 0, Math.PI * 2); ctx.fill()
   }
   ctx.globalAlpha = 1
   // The carried lamp is detailed enough to read as an object at the canvas cell scale.
@@ -189,9 +290,10 @@ export function renderScene(canvas: HTMLCanvasElement, scene: Scene, time: numbe
   ctx.strokeStyle = '#d5ad68'; ctx.lineWidth = .022; ctx.beginPath(); ctx.arc(0, -.205, .075, Math.PI, 0); ctx.stroke()
   ctx.fillStyle = '#c09149'; ctx.fillRect(-.155, -.16, .31, .31)
   ctx.fillStyle = '#e0b866'; ctx.fillRect(-.115, -.125, .23, .245)
-  ctx.fillStyle = '#42351f'; ctx.fillRect(-.078, -.104, .156, .202)
-  ctx.fillStyle = '#ffe8ad'; ctx.beginPath(); ctx.moveTo(0, -.086); ctx.quadraticCurveTo(.09, .012, .035, .088); ctx.quadraticCurveTo(0, .125, -.045, .079); ctx.quadraticCurveTo(-.086, .02, 0, -.086); ctx.fill()
-  ctx.fillStyle = '#fff5cf'; ctx.beginPath(); ctx.ellipse(-.018, .025, .025, .07, -.2, 0, Math.PI * 2); ctx.fill()
+  ctx.fillStyle = '#34251c'; ctx.fillRect(-.078, -.104, .156, .202)
+  const flameLean = reduced || complete ? 0 : Math.sin(time * 8.4 + maze.seed) * .018
+  ctx.fillStyle = '#a94e2e'; ctx.beginPath(); ctx.moveTo(0, -.086); ctx.quadraticCurveTo(.09 + flameLean, .012, .035, .088); ctx.quadraticCurveTo(0, .125, -.045, .079); ctx.quadraticCurveTo(-.086 + flameLean, .02, 0, -.086); ctx.fill()
+  ctx.fillStyle = '#f0a64d'; ctx.beginPath(); ctx.ellipse(-.018 + flameLean * .4, .025, .025, .07, -.2, 0, Math.PI * 2); ctx.fill()
   ctx.strokeStyle = '#f5d28a'; ctx.lineWidth = .022; ctx.strokeRect(-.155, -.16, .31, .31)
   ctx.fillStyle = '#80623a'; ctx.fillRect(-.18, .145, .36, .065)
   ctx.fillStyle = '#d0a65e'; ctx.fillRect(-.145, .21, .29, .035)

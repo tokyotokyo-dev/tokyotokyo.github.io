@@ -1,5 +1,5 @@
 import { ACHIEVEMENTS, CATEGORIES, ENGINES, FINISHES, defaultBuild, defaultTune, estimate, getPart } from './data'
-import type { ActionResult, Build, DynoPoint, DynoResult, EngineSpec, GameSave, InputState, Pair, Performance, RunKind, Simulator, Stats, Telemetry, Tune } from './types'
+import type { ActionResult, Build, CareerDynoEvidence, CareerProgress, CareerSave, CareerStageProgress, DynoPoint, DynoResult, EngineSpec, GameSave, InputState, Pair, Performance, RunKind, Simulator, Stats, Telemetry, Tune } from './types'
 
 const SAVE_KEY = 'portfolio:engine-lab:v1'
 const CASH_LIMIT = 1e12
@@ -18,6 +18,65 @@ const starter = () => ENGINES.find(engine => engine.id === 'hachi') ?? ENGINES[0
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>
 const partKey = (category: string, id: string) => `${category}:${id}`
 const stockInventory = () => CATEGORIES.map(category => partKey(category.id, category.parts[0].id))
+const CAREER_GAIN = 0.12
+const CAREER_UPGRADE = 0.12
+const CAREER_RUN_LIMIT = 30
+const CAREER_STAGES: Omit<CareerStageProgress, 'progress' | 'status'>[] = [
+  {
+    id: 'first-start', title: ['Практика управления', 'Practice the controls'],
+    description: ['Запустите двигатель, выберите ручную коробку, удерживайте газ и переключитесь под нагрузкой; затормозите на ходу.', 'Start the engine, select Manual, hold the throttle, shift under load, then brake while moving.'],
+    hint: ['Сначала выберите «Механика». Удерживайте газ, переключитесь на следующую передачу, пока машина движется, затем затормозите.', 'Select Manual first. Hold the throttle, shift up while the car is moving, then brake.'],
+    action: ['К двигателю', 'Open engine'], target: 'scene', reward: 200,
+  },
+  {
+    id: 'baseline-dyno', title: ['Исходный замер', 'Baseline dyno'],
+    description: ['Завершите безопасный замер при мощности не выше 105% заводской. Этот двигатель останется в карьере.', 'Complete a safe pull at no more than 105% of factory power. Use that engine for the rest of the career.'],
+    hint: ['Начните со штатных деталей и настроек, состояние не ниже 95%. Запустите двигатель и включите стенд.', 'Begin with factory parts and settings, and at least 95% health. Start the engine, then start a dyno pull.'],
+    action: ['К стенду', 'Open dyno'], target: 'dyno', reward: 300,
+  },
+  {
+    id: 'upgrade', title: ['Установка деталей', 'Fit an upgrade'],
+    description: ['Установите детали, которые добавляют не менее 5% мощности выбранному двигателю.', 'Fit parts that add at least 5% power to the baseline engine.'],
+    hint: ['Для HACHI подойдут гоночные распредвалы за $620. Покупка сразу устанавливает деталь; один только звук не засчитывается.', 'HACHI can use the $620 race cams. Buying a part installs it; a sound-only change does not count.'],
+    action: ['К деталям', 'Open parts'], target: 'build', reward: 400,
+  },
+  {
+    id: 'safe-tune', title: ['Безопасная настройка', 'Set a safe tune'],
+    description: ['Измените настройку двигателя, сохранив безопасные давление, смесь, зажигание и отсечку.', 'Change an engine setting while keeping boost, fuel mixture, ignition and the limiter within safe limits.'],
+    hint: ['Для HACHI поставьте зажигание +2°, смесь 12,8 и отсечку 7 800. Если включены карты ЭБУ, проверьте каждую зону наддува и зажигания.', 'For HACHI, use +2° ignition, 12.8 AFR and a 7,800 rpm limiter. If ECU maps are enabled, check every boost and ignition zone.'],
+    action: ['К настройке', 'Open tuning'], target: 'tuning', reward: 300,
+  },
+  {
+    id: 'power-gain', title: ['Проверка мощности', 'Measure the gain'],
+    description: ['Измерьте на том же двигателе прирост не менее 12% к исходному замеру, без детонации и повреждений.', 'Measure at least 12% more power on the same engine, without knock or damage.'],
+    hint: ['Дождитесь готовности стенда и выполните новый замер. Состояние двигателя должно быть не ниже 95%.', 'Wait until the dyno is ready and complete another pull. Keep engine health at 95% or higher.'],
+    action: ['К стенду', 'Open dyno'], target: 'dyno', reward: 600,
+  },
+  {
+    id: 'speed-trial', title: ['Разгон 0–100', '0–100 trial'],
+    description: ['Завершите разгон 0–100 км/ч не дольше 30 секунд на измеренной сборке, без NOS и повреждений.', 'Complete 0–100 km/h within 30 seconds using the measured build, without NOS or damage.'],
+    hint: ['Выберите 0–100 и удерживайте газ. Автомат включается для заезда. После изменений деталей или настройки повторите стенд.', 'Choose 0–100 and hold the throttle. The run enables automatic shifting. If you change parts or tuning, repeat the dyno pull first.'],
+    action: ['К испытаниям', 'Open trials'], target: 'dyno', reward: 800,
+  },
+  {
+    id: 'save-build', title: ['Сохранение сборки', 'Save the final build'],
+    description: ['Остановитесь и сохраните в гараже сборку, прошедшую стенд и разгон.', 'Stop and save the build that passed the dyno and acceleration tests to the garage.'],
+    hint: ['Снизьте скорость и обороты, затем сохраните сборку с любым названием. Импорт не заменяет собственные испытания.', 'Stop and lower the rpm, then save the build with any name. Importing a build does not replace your own tests.'],
+    action: ['В гараж', 'Open garage'], target: 'garage', reward: 400,
+  },
+  {
+    id: 'qualification', title: ['Квалификация', 'Workshop qualification'],
+    description: ['Подтвердите измеренный прирост, завершённый разгон и сохранённую конфигурацию.', 'Verify the measured power gain, completed acceleration test and saved configuration.'],
+    hint: ['Получите итоговую награду. После завершения остаются доступны все двигатели, детали и достижения.', 'Claim the final reward. Every engine, part and sandbox achievement remains available after completion.'],
+    action: ['К квалификации', 'Open qualification'], target: 'career', reward: 1200,
+  },
+]
+const freshCareer = (): CareerSave => ({ version: 1, claimed: [], started: false, throttleSeconds: 0, shifted: false, braked: false, baseline: null, upgradeGain: 0, tuned: false, improved: null, trial: null, savedBuildId: null })
+const careerConfiguration = (build: Build) => JSON.stringify([
+  CATEGORIES.map(category => [category.id, build.parts[category.id]]),
+  ['boost', 'fuel', 'timing', 'limiter', 'idle', 'finalDrive', 'ratios', 'mapBoost', 'mapTiming'].map(key => build.tune[key as keyof Tune]),
+])
+const careerTarget = (baseline: CareerDynoEvidence) => Math.ceil(baseline.hp * (1 + CAREER_GAIN))
 
 function stats(): Stats {
   return { seconds: 0, distance: 0, starts: 0, shifts: 0, dynos: 0, spent: 0, earned: 0, maxHp: 0, maxSpeed: 0, maxBoost: 0, nosSeconds: 0, repairs: 0, runs: 0 }
@@ -29,7 +88,7 @@ function freshSave(): GameSave {
     version: 1, cash: 12000, selected: engine.id, owned: [engine.id], builds: { [engine.id]: copy(defaultBuild(engine)) },
     inventory: { [engine.id]: stockInventory(), ...Object.fromEntries(CATEGORIES.map(category => [category.id, [category.parts[0].id]])) },
     finishes: FINISHES.filter(finish => finish.price === 0).map(finish => finish.id), garage: [], stats: stats(), claimed: [], gifts: [],
-    lastDyno: null, bestDyno: {}, records: {}, lastRun: null, shopLevel: 0, nosShot: 25, dynoCooldown: 0,
+    lastDyno: null, bestDyno: {}, records: {}, lastRun: null, shopLevel: 0, nosShot: 25, dynoCooldown: 0, career: freshCareer(),
   }
 }
 
@@ -58,9 +117,20 @@ export class EngineSimulation implements Simulator {
   private runStarted = false
   private runWaiting = 0
   private runPeak = 0
+  private runCareerEligible = false
+  private runCareerSafe = false
+  private runCareerEngineId = ''
+  private runCareerBuild: Build | null = null
   private previousThrottle = 0
   private sequence = 0
+  private testHealth = 0
+  private testSafe = false
+  private testConfiguration = ''
   private temperatures = new Map<string, Pick<Telemetry, 'coolant' | 'oil' | 'egt'>>()
+  private dynoCareerStage: 'baseline-dyno' | 'power-gain' | null = null
+  private dynoCareerSafe = false
+  private dynoCareerEngineId = ''
+  private dynoCareerBuild: Build | null = null
 
   constructor(initialSave?: GameSave | StorageLike | null, storage?: StorageLike | null) {
     this.save = freshSave()
@@ -91,6 +161,79 @@ export class EngineSimulation implements Simulator {
   get engine(): EngineSpec { return engineById(this.save.selected) ?? starter() }
   get build(): Build { return this.save.builds[this.engine.id] }
   get performance(): Performance { return estimate(this.engine, this.build) }
+  get career(): CareerProgress {
+    const career = this.save.career ??= freshCareer()
+    const claimedCount = Math.min(CAREER_STAGES.length, career.claimed.length)
+    const progress = CAREER_STAGES.map(stage => {
+      switch (stage.id) {
+        case 'first-start': return career.started ? (Math.min(2, career.throttleSeconds) / 2 + Number(career.shifted) + Number(career.braked)) / 3 : 0
+        case 'baseline-dyno': return career.baseline ? 1 : 0
+        case 'upgrade': return clamp(career.upgradeGain / CAREER_UPGRADE, 0, 1)
+        case 'safe-tune': return career.tuned && career.baseline?.engineId === this.engine.id && this.safeCareerTune(this.build, this.engine) ? 1 : 0
+        case 'power-gain': return career.improved && career.baseline ? clamp(career.improved.hp / careerTarget(career.baseline), 0, 1) : 0
+        case 'speed-trial': return career.trial ? 1 : 0
+        case 'save-build': return career.savedBuildId && this.save.garage.some(build => build.id === career.savedBuildId) ? 1 : 0
+        case 'qualification': return career.baseline && career.upgradeGain >= CAREER_UPGRADE && career.tuned && career.improved && career.improved.hp >= careerTarget(career.baseline) && career.trial && career.savedBuildId && this.save.garage.some(build => build.id === career.savedBuildId) ? 1 : 0
+        default: return 0
+      }
+    })
+    const stages = CAREER_STAGES.map((stage, index): CareerStageProgress => ({
+      ...stage,
+      progress: clamp(progress[index], 0, 1),
+      status: index < claimedCount ? 'claimed' : index > claimedCount ? 'locked' : progress[index] >= 1 ? 'ready' : 'active',
+    }))
+    const completed = claimedCount >= CAREER_STAGES.length
+    return {
+      stages,
+      current: completed ? null : stages[claimedCount] ?? null,
+      completed,
+      completedCount: claimedCount,
+      total: CAREER_STAGES.length,
+    }
+  }
+
+  private careerStageIsActive(id: string): boolean {
+    const claimed = this.save.career?.claimed ?? []
+    return CAREER_STAGES[claimed.length]?.id === id
+  }
+
+  private careerUpgradeGain(build: Build, engineId: string): number {
+    const baseline = this.save.career?.baseline
+    const engine = engineById(engineId)
+    if (!baseline || !engine || baseline.engineId !== engineId) return 0
+    const baselinePower = estimate(engine, baseline.build).hp
+    const partsOnly = copy(build)
+    partsOnly.tune = copy(baseline.build.tune)
+    partsOnly.health = 100
+    return baselinePower > 0 ? estimate(engine, partsOnly).hp / baselinePower - 1 : 0
+  }
+
+  private safeCareerTune(build: Build, engine: EngineSpec): boolean {
+    const performance = estimate(engine, build)
+    const tune = build.tune
+    const safeFuel = engine.fuel === 'diesel' ? tune.fuel >= 16 : tune.fuel <= 13.6
+    const mapsEnabled = ['standalone', 'motorsport'].includes(build.parts.ecu)
+    const boostZones = mapsEnabled ? tune.mapBoost : [100]
+    const timingZones = mapsEnabled ? tune.mapTiming : [0]
+    const safeBoost = performance.induction === 'na' || boostZones.every(zone => Math.min(performance.boostCap, tune.boost * zone / 100) <= performance.safeBoost + 0.02)
+    const safeTiming = timingZones.every(zone => tune.timing + zone <= 2)
+    return safeFuel && safeBoost && safeTiming && tune.limiter <= performance.redline && build.health >= 95
+  }
+
+  private recordCareerUpgrade(changed: boolean): void {
+    const career = this.save.career
+    if (!changed || !career?.baseline || !this.careerStageIsActive('upgrade') || career.baseline.engineId !== this.engine.id) return
+    career.upgradeGain = Math.max(career.upgradeGain, this.careerUpgradeGain(this.build, this.engine.id))
+  }
+
+  private recordCareerTune(previous: Tune): void {
+    const career = this.save.career
+    if (!career?.baseline || !this.careerStageIsActive('safe-tune') || career.baseline.engineId !== this.engine.id) return
+    const meaningfulChange = (['boost', 'fuel', 'timing', 'limiter', 'mapBoost', 'mapTiming'] as const)
+      .some(key => JSON.stringify(previous[key]) !== JSON.stringify(this.build.tune[key]))
+    if (!meaningfulChange) return
+    career.tuned = this.safeCareerTune(this.build, this.engine)
+  }
 
   private emit(ok: boolean, ru: string, en: string, save = false): ActionResult {
     this.notice = [ru, en]
@@ -219,6 +362,30 @@ export class EngineSimulation implements Simulator {
       save.garage.push({ id: raw.id, name: typeof raw.name === 'string' ? raw.name.slice(0, 64) : engine.name, engineId: engine.id, build, hp: estimate(engine, build).hp, created: number(raw.created, 0) })
       ids.add(raw.id)
     }
+    const careerData = record(data.career) ? data.career : {}
+    const career = freshCareer()
+    const claimedCareer = new Set(strings(careerData.claimed))
+    for (const stage of CAREER_STAGES) {
+      if (!claimedCareer.has(stage.id)) break
+      career.claimed.push(stage.id)
+    }
+    career.started = careerData.started === true || save.stats.starts > 0
+    career.throttleSeconds = number(careerData.throttleSeconds, 0, 0, 2)
+    career.shifted = careerData.shifted === true
+    career.braked = careerData.braked === true
+    career.baseline = this.readCareerDyno(careerData.baseline)
+    career.upgradeGain = number(careerData.upgradeGain, 0, 0, 10)
+    career.tuned = careerData.tuned === true
+    career.improved = this.readCareerDyno(careerData.improved)
+    if (record(careerData.trial) && careerData.trial.kind === '0-100' && finite(careerData.trial.value) && careerData.trial.value > 0 && careerData.trial.value <= CAREER_RUN_LIMIT) {
+      const engine = engineById(careerData.trial.engineId)
+      if (engine && this.validConfig(careerData.trial.build, engine)) {
+        career.trial = { engineId: engine.id, build: this.normalizedBuild(careerData.trial.build, engine), kind: '0-100', value: careerData.trial.value }
+      }
+    }
+    const savedId = careerData.savedBuildId
+    if (typeof savedId === 'string' && save.garage.some(build => build.id === savedId)) career.savedBuildId = savedId
+    save.career = career
     return save
   }
 
@@ -238,6 +405,13 @@ export class EngineSimulation implements Simulator {
     const hp = points.reduce((best, point) => point.hp > best.hp ? point : best)
     const torque = points.reduce((best, point) => point.torque > best.torque ? point : best)
     return { hp: hp.hp, hpRpm: hp.rpm, torque: torque.torque, torqueRpm: torque.rpm, boost: Math.max(...points.map(point => point.boost)), reward: number(raw.reward, 0, 0, 100000), points, engineId: raw.engineId as string, date: number(raw.date, 0) }
+  }
+
+  private readCareerDyno(raw: unknown): CareerDynoEvidence | null {
+    if (!record(raw) || typeof raw.engineId !== 'string' || !finite(raw.hp) || raw.hp <= 0 || raw.hp > 100000) return null
+    const engine = engineById(raw.engineId)
+    if (!engine || !this.validConfig(raw.build, engine)) return null
+    return { engineId: engine.id, build: this.normalizedBuild(raw.build, engine), hp: raw.hp }
   }
 
   private gearRatios(gears: number): number[] {
@@ -280,16 +454,21 @@ export class EngineSimulation implements Simulator {
     if (next > 0 && this.roadRpm(this.state.speed, next) > this.build.tune.limiter * 1.04) return this.emit(false, 'Понижение превысит отсечку.', 'That downshift would over-rev the engine.')
     this.state.automatic = false
     this.state.autoRev = false
-    this.changeGear(next)
+    this.changeGear(next, true)
     return this.emit(true, next ? `Передача ${next}.` : 'Нейтраль.', next ? `Gear ${next}.` : 'Neutral.')
   }
 
-  private changeGear(gear: number): void {
+  private changeGear(gear: number, manual = false): void {
+    const previousGear = this.state.gear
     this.state.gear = gear
     this.state.shifting = clamp(this.performance.shiftTime, 0.06, 1.2)
     this.state.hp = 0
     this.state.torque = 0
     this.save.stats.shifts++
+    if (manual && previousGear > 0 && gear > 0 && this.state.speed >= 5 && this.state.throttle >= 0.35 && this.careerStageIsActive('first-start') && this.save.career) {
+      this.save.career.shifted = true
+      this.persist()
+    }
     if (this.state.rpm > 3000) this.state.flame = 0.7
   }
 
@@ -378,6 +557,7 @@ export class EngineSimulation implements Simulator {
     this.syncInventoryView(this.engine.id)
     this.build.parts[category] = id
     this.refreshBuild(category === 'gearbox')
+    this.recordCareerUpgrade(true)
     return this.emit(true, 'Деталь куплена и установлена.', 'Part purchased and installed.', true)
   }
 
@@ -388,6 +568,7 @@ export class EngineSimulation implements Simulator {
     const changed = this.build.parts[category] !== id
     this.build.parts[category] = id
     this.refreshBuild(changed && category === 'gearbox')
+    this.recordCareerUpgrade(changed)
     return this.emit(true, 'Деталь установлена.', 'Part installed.', true)
   }
 
@@ -414,7 +595,9 @@ export class EngineSimulation implements Simulator {
     if (!keys.includes(key)) return this.emit(false, 'Неизвестная настройка.', 'Unknown tuning setting.')
     const arrayKey = key === 'ratios' || key === 'mapBoost' || key === 'mapTiming'
     if (arrayKey ? !Array.isArray(value) || value.length !== (key === 'ratios' ? this.performance.gears : 3) || value.some(item => !finite(item)) : !finite(value)) return this.emit(false, 'Введите конечные числа для всех значений.', 'Enter finite numbers for every value.')
+    const previous = copy(this.build.tune)
     this.build.tune = this.normalizedTune({ ...this.build.tune, [key]: Array.isArray(value) ? [...value] : value }, this.engine, this.build.parts)
+    this.recordCareerTune(previous)
     return this.emit(true, 'Настройка применена.', 'Tune updated.', true)
   }
 
@@ -422,9 +605,11 @@ export class EngineSimulation implements Simulator {
     if (!this.canModify()) return this.modificationError()
     if (!['stock', 'drag', 'top'].includes(name)) return this.emit(false, 'Пресет не найден.', 'Preset not found.')
     const tune = this.build.tune
+    const previous = copy(tune)
     tune.ratios = this.gearRatios(this.performance.gears).map((ratio, index) => name === 'drag' ? ratio * (1 - 0.08 * index / Math.max(1, this.performance.gears - 1)) : name === 'top' ? ratio * 0.9 : ratio)
     tune.finalDrive = name === 'drag' ? 4.8 : name === 'top' ? 3.05 : defaultTune(this.engine).finalDrive
     this.refreshBuild()
+    this.recordCareerTune(previous)
     return this.emit(true, 'Передаточные числа обновлены.', 'Gear ratios updated.', true)
   }
 
@@ -499,6 +684,12 @@ export class EngineSimulation implements Simulator {
     this.state.rpm = Math.max(this.build.tune.idle, this.build.tune.limiter * 0.25)
     this.dynoTime = 0
     this.dynoSample = 0
+    this.dynoCareerStage = this.careerStageIsActive('baseline-dyno') && !this.save.career?.baseline
+      ? 'baseline-dyno'
+      : this.careerStageIsActive('power-gain') && Boolean(this.save.career?.baseline) ? 'power-gain' : null
+    this.dynoCareerSafe = this.build.health >= 95
+    this.dynoCareerEngineId = this.engine.id
+    this.dynoCareerBuild = copy(this.build)
     return this.emit(true, 'Стенд: замер начат.', 'Dyno pull started.')
   }
 
@@ -524,6 +715,14 @@ export class EngineSimulation implements Simulator {
     this.runStarted = false
     this.runWaiting = 0
     this.runPeak = 0
+    const improved = this.save.career?.improved
+    this.runCareerEligible = kind === '0-100' && this.careerStageIsActive('speed-trial') && Boolean(improved)
+      && Boolean(this.save.career?.baseline && improved && improved.hp >= careerTarget(this.save.career.baseline))
+      && improved?.engineId === this.engine.id && careerConfiguration(improved.build) === careerConfiguration(this.build)
+      && this.safeCareerTune(this.build, this.engine) && this.build.health >= 95
+    this.runCareerSafe = this.runCareerEligible
+    this.runCareerEngineId = this.engine.id
+    this.runCareerBuild = copy(this.build)
     return this.emit(true, 'Испытание готово. Удерживайте газ для старта.', 'Run ready. Hold the gas to launch.')
   }
 
@@ -539,6 +738,11 @@ export class EngineSimulation implements Simulator {
     this.state.gear = 0
     this.state.shifting = 0
     this.releaseInputs()
+    this.runCareerEligible = false
+    this.runCareerSafe = false
+    this.runCareerBuild = null
+    this.dynoCareerStage = null
+    this.dynoCareerBuild = null
     this.emit(true, 'Испытание отменено.', 'Run cancelled.', dyno)
   }
 
@@ -564,7 +768,13 @@ export class EngineSimulation implements Simulator {
     if (this.save.garage.length >= 24) return this.emit(false, 'В гараже заняты все 24 места.', 'All 24 garage slots are occupied.')
     if (typeof name !== 'string') return this.emit(false, 'Введите название сборки.', 'Enter a build name.')
     const title = name.trim().length ? name.slice(0, 64) : this.engine.name
-    this.save.garage.push({ id: this.newId(), name: title, engineId: this.engine.id, build: copy(this.build), hp: this.performance.hp, created: Date.now() })
+    const saved = { id: this.newId(), name: title, engineId: this.engine.id, build: copy(this.build), hp: this.performance.hp, created: Date.now() }
+    this.save.garage.push(saved)
+    const career = this.save.career
+    if (career && this.careerStageIsActive('save-build') && this.canModify() && this.build.health >= 95 && career.trial && career.improved
+      && career.trial.engineId === this.engine.id && career.improved.engineId === this.engine.id
+      && careerConfiguration(career.trial.build) === careerConfiguration(this.build)
+      && careerConfiguration(career.improved.build) === careerConfiguration(this.build)) career.savedBuildId = saved.id
     return this.emit(true, 'Сборка сохранена в гараже.', 'Build saved to the garage.', true)
   }
 
@@ -643,6 +853,21 @@ export class EngineSimulation implements Simulator {
     this.save.claimed.push(id)
     this.earn(achievement.reward)
     return this.emit(true, `Награда: +$${achievement.reward}.`, `Reward: +$${achievement.reward}.`, true)
+  }
+
+  claimCareerStage(id: string): ActionResult {
+    const stage = CAREER_STAGES.find(item => item.id === id)
+    if (!stage) return this.emit(false, 'Этап карьеры не найден.', 'Career stage not found.')
+    const career = this.save.career ??= freshCareer()
+    if (career.claimed.includes(id)) return this.emit(false, 'Награда за этап уже получена.', 'Career stage reward already claimed.')
+    const next = CAREER_STAGES[career.claimed.length]
+    if (!next || next.id !== id) return this.emit(false, 'Сначала завершите предыдущий этап.', 'Claim the previous stage first.')
+    const current = this.career.current
+    if (!current || current.id !== id || current.progress < 1) return this.emit(false, 'Условия этапа ещё не выполнены.', 'Career stage requirements are not met yet.')
+    if (!finite(this.save.cash) || this.save.cash < 0 || this.save.cash > CASH_LIMIT) return this.emit(false, 'Некорректный баланс.', 'The cash balance is invalid.')
+    career.claimed.push(id)
+    this.earn(stage.reward)
+    return this.emit(true, `Этап завершён: +$${stage.reward}.`, `Stage complete: +$${stage.reward}.`, true)
   }
 
   persist(): void {
@@ -730,6 +955,10 @@ export class EngineSimulation implements Simulator {
         state.mode = 'running'
         state.rpm = Math.max(400, state.rpm)
         this.save.stats.starts++
+        if (this.save.career) {
+          this.save.career.started = true
+          this.persist()
+        }
         this.emit(true, 'Двигатель работает.', 'Engine running.')
       }
     }
@@ -752,6 +981,20 @@ export class EngineSimulation implements Simulator {
     state.oil = approach(state.oil, oilTarget, load > 0.2 ? 0.045 : 0.025, dt)
     state.egt = approach(state.egt, egtTarget, load > 0.2 ? 0.8 : 0.42, dt)
     if (state.mode === 'running') this.damage(dt, performance)
+    if (state.dyno && (state.knock || build.health < 95)) this.dynoCareerSafe = false
+    if (state.run && (state.nosActive || state.knock || build.health < 95)) this.runCareerSafe = false
+    const career = this.save.career
+    if (career && this.careerStageIsActive('first-start') && career.started) {
+      if (state.mode === 'running' && state.throttle >= 0.75 && state.speed >= 10 && career.throttleSeconds < 2) {
+        const previous = career.throttleSeconds
+        career.throttleSeconds = Math.min(2, career.throttleSeconds + dt)
+        if (Math.floor(previous) < Math.floor(career.throttleSeconds) || career.throttleSeconds >= 2) this.persist()
+      }
+      if (!career.braked && state.mode === 'running' && this.input.brake && state.brake >= 0.5 && state.speed >= 5) {
+        career.braked = true
+        this.persist()
+      }
+    }
     if (!state.dyno) this.save.stats.distance += state.speed / 3.6 * dt
     this.save.stats.maxHp = Math.max(this.save.stats.maxHp, state.hp)
     if (!state.dyno) this.save.stats.maxSpeed = Math.max(this.save.stats.maxSpeed, state.speed)
@@ -893,6 +1136,25 @@ export class EngineSimulation implements Simulator {
     const torque = points.reduce((best, point) => point.torque > best.torque ? point : best)
     const reward = Math.round(150 + Math.sqrt(hp.hp) * 10)
     const result: DynoResult = { hp: hp.hp, hpRpm: hp.rpm, torque: torque.torque, torqueRpm: torque.rpm, boost: Math.max(...points.map(point => point.boost)), reward, points, engineId: this.engine.id, date: Date.now() }
+    const career = this.save.career
+    const careerEngine = engineById(this.dynoCareerEngineId)
+    const testBuild = this.dynoCareerBuild
+    const testPerformance = careerEngine && testBuild ? estimate(careerEngine, testBuild) : null
+    const dynoSafe = this.dynoCareerSafe && !this.state.knock && this.build.health >= 95 && testPerformance !== null
+      && (testPerformance.induction === 'na' || result.boost <= testPerformance.safeBoost + 0.02)
+    if (career && careerEngine && testBuild && testPerformance && dynoSafe && this.dynoCareerEngineId === this.engine.id) {
+      if (this.dynoCareerStage === 'baseline-dyno' && this.careerStageIsActive('baseline-dyno') && !career.baseline
+        && careerConfiguration(testBuild) === careerConfiguration(defaultBuild(careerEngine)) && result.hp <= careerEngine.hp * 1.05) {
+        career.baseline = { engineId: careerEngine.id, build: copy(testBuild), hp: result.hp }
+      } else if (this.dynoCareerStage === 'power-gain' && this.careerStageIsActive('power-gain') && career.baseline
+        && career.baseline.engineId === careerEngine.id && career.upgradeGain >= CAREER_UPGRADE && career.tuned
+        && this.careerUpgradeGain(testBuild, careerEngine.id) >= CAREER_UPGRADE) {
+        const tuneChanged = JSON.stringify(testBuild.tune) !== JSON.stringify(career.baseline.build.tune)
+        if (tuneChanged && this.safeCareerTune(testBuild, careerEngine) && (!career.improved || result.hp > career.improved.hp)) {
+          career.improved = { engineId: careerEngine.id, build: copy(testBuild), hp: result.hp }
+        }
+      }
+    }
     this.save.lastDyno = result
     this.save.bestDyno[this.engine.id] = Math.max(this.save.bestDyno[this.engine.id] ?? 0, result.hp)
     this.save.stats.dynos++
@@ -905,6 +1167,8 @@ export class EngineSimulation implements Simulator {
     this.state.throttle = 0
     this.earn(reward)
     this.releaseInputs()
+    this.dynoCareerStage = null
+    this.dynoCareerBuild = null
     this.emit(true, `Замер: ${Math.round(result.hp)} л.с. Награда +$${reward}.`, `Dyno: ${Math.round(result.hp)} hp. Reward +$${reward}.`, true)
   }
 
@@ -942,9 +1206,18 @@ export class EngineSimulation implements Simulator {
     const reward = kind === 'top-speed' ? Math.round(300 + value * 1.5) : Math.round(250 + (kind === '0-100' ? 1200 : 2400) / Math.max(2, value))
     this.save.lastRun = { kind, value, reward, date: Date.now() }
     this.save.stats.runs++
+    const career = this.save.career
+    if (kind === '0-100' && value <= CAREER_RUN_LIMIT && career && career.improved && this.runCareerEligible && this.runCareerSafe
+      && this.careerStageIsActive('speed-trial') && this.runCareerBuild && this.runCareerEngineId === career.improved.engineId
+      && careerConfiguration(this.runCareerBuild) === careerConfiguration(career.improved.build)) {
+      career.trial = { engineId: this.runCareerEngineId, build: copy(this.runCareerBuild), kind: '0-100', value }
+    }
     this.state.run = null
     this.earn(reward)
     this.releaseInputs()
+    this.runCareerEligible = false
+    this.runCareerSafe = false
+    this.runCareerBuild = null
     const display = kind === 'top-speed' ? `${value.toFixed(1)} km/h` : `${value.toFixed(2)} s`
     this.emit(true, `Результат: ${display}. Награда +$${reward}.`, `Result: ${display}. Reward +$${reward}.`, true)
   }

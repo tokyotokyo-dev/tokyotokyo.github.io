@@ -285,7 +285,7 @@ export function getPart(categoryId: string, partId: string): PartSpec {
 
 export function defaultTune(engine: EngineSpec): Tune {
   return {
-    boost: engine.induction === 'na' ? 0.7 : 0.55,
+    boost: engine.induction === 'na' ? 0 : 0.55,
     fuel: engine.fuel === 'diesel' ? 18 : 12.8,
     timing: 0,
     limiter: engine.redline,

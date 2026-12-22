@@ -19,7 +19,7 @@
 .engine-work .ew-header p { color: var(--muted); margin-top: 4px; font-size: 12px; overflow-wrap: anywhere; }
 .engine-work .ew-close { flex: 0 0 44px; width: 44px; padding: 10px; background: transparent; }
 .engine-work .ew-close svg { width: 22px; height: 22px; vertical-align: middle; }
-.engine-work .ew-body { padding: 16px 20px 24px; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--muted) var(--panel); overscroll-behavior-y: contain; }
+.engine-work .ew-body { flex: 1 1 auto; padding: 16px 20px 24px; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--muted) var(--panel); overscroll-behavior-y: contain; }
 .engine-work .ew-body > :where(section, .ew-last-result, .ew-transfer) + section { margin-top: 24px; }
 .engine-work .ew-tabs { display: flex; gap: 4px; align-items: stretch; flex-wrap: wrap; padding-bottom: 12px; }
 .engine-work .ew-tabs button { flex: 1 1 auto; background: transparent; border-color: transparent; border-radius: 4px; padding: 8px 10px; color: var(--muted); }
@@ -144,6 +144,7 @@
 .engine-work .ew-file-label { position: relative; display: inline-flex; align-items: center; overflow: hidden; }
 .engine-work .ew-file-label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .engine-work .ew-file-label:focus-within { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.engine-work button:not(:disabled):active { background: var(--panel); border-color: var(--text); }
 @media (hover: hover) and (pointer: fine) {
   .engine-work :where(button, .ew-file-label):not(:disabled):hover { background: var(--raised); border-color: var(--muted); color: var(--text); }
   .engine-work :where(.ew-tabs, .ew-categories, .ew-actions) button[aria-pressed=true]:hover { background: var(--raised); border-color: var(--text); color: var(--text); }
