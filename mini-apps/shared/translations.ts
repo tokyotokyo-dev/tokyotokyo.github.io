@@ -24,7 +24,7 @@ export const english: Record<string, string> = {
   'Разделы портфолио': 'Portfolio sections', 'Портфолио проектов': 'Project portfolio',
   'К проектам': 'Skip to projects', 'К магазину': 'Skip to store',
   'Работы в этом разделе пока не добавлены.': 'No projects have been added to this section yet.',
-  'Открыть Mini-apps': 'Open Mini-apps', 'Наверх': 'Back to top', 'В галерею': 'Back to gallery', 'Галерея': 'Gallery',
+   'Открыть Mini-apps': 'Open Mini-apps', 'Открыть мини-приложения': 'Open Mini-apps', 'Наверх': 'Back to top', 'В галерею': 'Back to gallery', 'Галерея': 'Gallery',
   'Магазин': 'Store', 'Взломщик ядра': 'Core Breaker', 'Аквариум': 'Aquarium', 'Туман': 'Fog Maze', 'Террариум': 'Terrarium', 'Tg bots': 'Telegram bots',
   'Каталог, корзина, связь и профиль · 10 дизайнов': 'Catalog, cart, contact and profile · 10 designs',
   'Кликер с дронами и прокачкой': 'Clicker with drones and upgrades',

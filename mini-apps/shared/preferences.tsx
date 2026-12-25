@@ -58,7 +58,7 @@ export function t(text: string): string {
 const russianNames: Record<string, string> = {
   'Falling Sand': 'Падающий песок', 'Lo-fi Lab': 'Lo-fi лаборатория', 'Glitch Studio': 'Глитч-студия', Turntable: 'Виниловый пульт',
   'Pixel Stickers': 'Пиксельные стикеры', 'Night Drive': 'Ночное вождение', Lockpick: 'Отмычка',
-  'Mini-apps': 'Мини-приложения', 'Roblox Scripts': 'Скрипты Roblox', 'Tg bots': 'Telegram-боты', 'Other projects': 'Другие проекты',
+  'Core Products': 'Основные продукты', 'Mini-apps': 'Мини-приложения', 'Roblox Scripts': 'Скрипты Roblox', 'Tg bots': 'Telegram-боты', 'Other projects': 'Другие проекты',
 }
 const russianMusic: Record<string, string> = { Kick: 'Бочка', Snare: 'Малый', 'Hi-hat': 'Хэты', Hat: 'Хэт', Perc: 'Перкуссия', Bass: 'Бас', Keys: 'Клавиши', Stab: 'Акцент', Swing: 'Свинг', Pitch: 'Питч', Cue: 'В начало' }
 function translateRussian(value: string, key: string) {

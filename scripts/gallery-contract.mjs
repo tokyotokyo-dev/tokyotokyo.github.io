@@ -32,7 +32,10 @@ export async function checkGalleryPreferences(page, locale, appearance) {
   assert.equal(await page.locator('.locale-toggle').innerText(), locale.toUpperCase(), 'Language button shows the current language')
   assert.deepEqual(await page.evaluate(() => [localStorage.getItem('portfolio:locale'), localStorage.getItem('portfolio:appearance')]), [locale, appearance])
   assert.equal(await page.locator('.portfolio-nav a[aria-current="page"]').count(), 1, 'One selected portfolio section')
-  assert.equal(await page.locator('.portfolio-nav a').count(), 5, 'Five portfolio section links')
+  const navigation = page.locator('.portfolio-nav a')
+  assert.equal(await navigation.count(), 6, 'Six portfolio section links')
+  assert.equal(await navigation.first().innerText(), locale === 'ru' ? 'Основные продукты' : 'Core Products', 'Core Products is the first localized navigation item')
+  assert.equal(await navigation.first().getAttribute('href'), '/?section=core-products', 'Core Products has a direct route')
 }
 
 export async function checkLinks(page, locale) {

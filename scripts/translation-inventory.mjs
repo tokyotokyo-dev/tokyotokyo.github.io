@@ -119,11 +119,12 @@ if (missingOnly || args.includes('--check')) {
     assert.equal(document.title, 'Моё   имя — магазин')
     assert.equal(runtime.t('  Контакты\n  магазина  '), '  Контакты\n  магазина  ')
     assert.equal(runtime.t('Mini-apps'), 'Мини-приложения')
+    assert.equal(runtime.t('Core Products'), 'Основные продукты')
     assert.equal(runtime.t('Roblox Scripts'), 'Скрипты Roblox')
     assert.equal(runtime.t('Tg bots'), 'Telegram-боты')
     assert.equal(runtime.t('Other projects'), 'Другие проекты')
     assert.equal(document.documentElement.lang, 'ru')
-    console.log(JSON.stringify({ status: 'pass', dictionaryEntries: Object.keys(english).length, templateAssertions: cases.length, runtimeAssertions: 25 }))
+    console.log(JSON.stringify({ status: 'pass', dictionaryEntries: Object.keys(english).length, templateAssertions: cases.length, runtimeAssertions: 26 }))
     process.exit(0)
   }
 }

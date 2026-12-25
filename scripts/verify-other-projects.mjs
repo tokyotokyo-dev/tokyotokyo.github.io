@@ -72,7 +72,7 @@ try {
     for (const [name, contents] of Object.entries(entries)) assert.equal(createHash('sha256').update(contents).digest('hex'), packageInfo.contents[name])
     await page.reload({ waitUntil: 'networkidle' })
      assert.equal(await page.locator('.download-project').count(), 4)
-    await page.locator('.portfolio-nav a').nth(2).click()
+    await page.locator('.portfolio-nav a').nth(3).click()
     const currentLocale = await page.locator('html').getAttribute('lang')
     await checkDownloadProject(page, 'shain', currentLocale)
     await page.goBack()
